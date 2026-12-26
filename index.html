@@ -275,6 +275,7 @@
     width: 100%; max-width: 500px; background: var(--surface);
     border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     display: flex; flex-direction: column; gap: 12px;
+    max-height: calc(100vh - 32px); overflow-y: auto;
   }
   .modal h3 { margin: 0; font-size: 18px; }
   .modal textarea, .modal input {
@@ -321,6 +322,46 @@
     color: var(--accent); font-size: 14px; font-weight: 800; cursor: pointer;
     display: flex; align-items: center; justify-content: space-between;
   }
+  .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+  .help-btn { border-radius: 999px; color: var(--accent); border-color: var(--accent); background: var(--accent-soft); font-weight: 800; }
+  .modal-hint { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 700; line-height: 1.45; }
+  .help-steps { display: flex; flex-direction: column; gap: 10px; }
+  .help-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .help-step .num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+  .help-step h4 { margin: 0 0 3px; font-size: 15px; font-weight: 800; }
+  .help-step p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  .help-step p strong { color: var(--text); }
+  .help-note { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .welcome-steps { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .welcome-steps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .welcome-steps ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.45; color: var(--text); }
+  .welcome-steps li strong { color: var(--text); }
+  .wf-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .wf-search { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 0 12px; font-family: inherit; font-size: 16px; }
+  .chip-bar { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .filter-chip { flex: 0 0 auto; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+  .filter-chip .chip-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filter-chip.unacked.active { background: var(--warn); border-color: var(--warn); color: #fff; }
+  .filter-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin: 0 2px 8px; }
+  .pin-btn { min-height: 38px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .pin-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .view-worker-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+  .my-pin-card { background: var(--surface); border: 2px solid var(--accent); border-radius: 18px; padding: 16px; margin-bottom: 10px; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12); display: flex; flex-direction: column; gap: 10px; }
+  .my-pin-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .my-pin-label { font-size: 13px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  .my-pin-date { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .my-pin-name { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
+  .my-pin-name .role { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .my-pin-site { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+  .my-pin-rows { display: flex; flex-direction: column; gap: 6px; }
+  .my-pin-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 15px; }
+  .my-pin-row .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .my-pin-row .v { font-weight: 600; overflow-wrap: anywhere; }
+  .my-pin-row .v.time { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1.2; }
+  .ack-btn.big { width: 100%; min-height: 56px; font-size: 18px; font-weight: 800; border-radius: 14px; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ack-btn.big.checked { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .my-pin-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 </style>
 </head>
 <body>
@@ -330,6 +371,18 @@
     <div>
       <h1>📋 스마트업무보드</h1>
       <p style="margin-top:4px;">복잡한 가입·설치 없이 10초 만에 우리 회사 전용 실시간 보드를 만드세요.</p>
+    </div>
+
+    <div class="welcome-steps">
+      <div class="welcome-steps-head">
+        <strong style="font-size:14px;">📖 3단계 사용법</strong>
+        <button type="button" class="btn sm" id="btnHelpWelcome">자세히 보기</button>
+      </div>
+      <ol>
+        <li><strong>처음 1번 세팅</strong> — 카톡에 전 직원 공지방 1개만 만들고, <strong>직원 링크 복사</strong>로 방 상단 공지에 고정</li>
+        <li><strong>관리자 (1분 컷)</strong> — 현장·직원 배정 후 <strong>카카오톡 보내기</strong>로 그 공지방 1곳에만 전송</li>
+        <li><strong>직원 (3초 컷)</strong> — 링크 열고 처음 한 번 <strong>내 이름 선택</strong> → 다음 날부터 열자마자 내 배정만 크게!</li>
+      </ol>
     </div>
 
     <div id="recentWrap" style="display:none;">
@@ -365,10 +418,13 @@
       </h1>
       <p id="dateSubtitle">지점·현장·부서 무제한 · 실시간 동기화</p>
     </div>
-    <div class="date-bar">
-      <button type="button" class="pill-btn" id="btnToday">오늘</button>
-      <button type="button" class="pill-btn active" id="btnTomorrow">내일</button>
-      <input type="date" id="dateInput" aria-label="배정 날짜">
+    <div class="topbar-right">
+      <div class="date-bar">
+        <button type="button" class="pill-btn" id="btnToday">오늘</button>
+        <button type="button" class="pill-btn active" id="btnTomorrow">내일</button>
+        <input type="date" id="dateInput" aria-label="배정 날짜">
+      </div>
+      <button type="button" class="btn sm help-btn" id="btnHelp" aria-label="사용법 보기">사용법 ?</button>
     </div>
   </header>
 
@@ -393,7 +449,16 @@
   <section class="summary" id="summary"></section>
 
   <!-- Worker View (Default landing for employees!) -->
-  <section id="workerView"></section>
+  <section id="workerView">
+    <div id="myPinWrap"></div>
+    <div id="workerAll">
+      <div class="wf-bar">
+        <input type="text" id="workerSearch" class="wf-search" placeholder="🔍 이름 검색" aria-label="직원 이름 검색" autocomplete="off">
+        <div class="chip-bar" id="workerSiteChips" role="group" aria-label="현장별 필터"></div>
+      </div>
+      <div id="workerCards"></div>
+    </div>
+  </section>
 
   <!-- Admin View (PIN protected) -->
   <section id="adminView" style="display:none;">
@@ -409,6 +474,10 @@
     <div class="section-head" style="margin-top:22px;">
       <h2>직원 배정 (저장 시 모든 직원 폰에 실시간 반영)</h2>
       <button type="button" class="btn sm ghost" id="btnResetDemo">예시 초기화</button>
+    </div>
+    <div class="wf-bar" id="adminFilterBar">
+      <input type="text" id="adminSearch" class="wf-search" placeholder="🔍 직원 이름 검색" aria-label="관리자 직원 이름 검색" autocomplete="off">
+      <div class="chip-bar" id="adminFilterChips" role="group" aria-label="확인 여부 필터"></div>
     </div>
     <div class="worker-list" id="workerList"></div>
 
@@ -426,6 +495,7 @@
   <div class="modal">
     <h3 id="modalTitle">카톡 공지 미리보기</h3>
     <textarea id="modalText" readonly></textarea>
+    <p id="modalHint" class="modal-hint" style="display:none;"></p>
     <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.45;">카카오톡 보내기는 핵심 요약(최대 200자)과 <strong>배정판 바로 열기</strong> 버튼을 보냅니다. 전체 문구는 <strong>복사하기</strong>로 붙여 넣으세요.</p>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
       <button type="button" class="btn" id="btnCloseModal">닫기</button>
@@ -449,6 +519,41 @@
   </div>
 </div>
 
+<!-- Help Modal (3-step guide) -->
+<div class="modal-bg" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal">
+    <h3 id="helpTitle">📋 스마트업무보드 3단계 사용법</h3>
+    <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">카톡 공지방 <strong>1개</strong>만 있으면 됩니다. 아래 3단계면 끝!</p>
+    <div class="help-steps">
+      <div class="help-step">
+        <span class="num">1</span>
+        <div>
+          <h4>처음 1번 세팅 — 공지방 1개 만들기</h4>
+          <p>카톡에 <strong>전 직원 공지방 1개</strong>만 만들고, <strong>직원 링크 복사</strong>로 링크를 복사해 그 방 상단 공지에 고정해 두세요.</p>
+        </div>
+      </div>
+      <div class="help-step">
+        <span class="num">2</span>
+        <div>
+          <h4>관리자 — 매일 1분 컷</h4>
+          <p><strong>관리자 배정 🔒</strong>에서 현장·직원을 배정한 뒤 <strong>카카오톡 보내기</strong>로 그 공지방 1곳에만 전송하세요. <strong>미확인자만</strong> 보고 안 누른 사람만 챙기면 끝!</p>
+        </div>
+      </div>
+      <div class="help-step">
+        <span class="num">3</span>
+        <div>
+          <h4>직원 — 매일 3초 컷</h4>
+          <p>링크를 열고 처음 한 번 <strong>⭐ 내 배정</strong>을 눌러 내 이름을 선택하세요. 다음 날부터 내 폰이 기억해서 열자마자 <strong>내 현장·출근시간·주소·확인하기 버튼</strong>만 크게 보여요!</p>
+        </div>
+      </div>
+    </div>
+    <p class="help-note">💡 직원 링크는 한 번만 보내고 공지에 고정해 두면, 매일 같은 링크로 배정이 실시간으로 바뀝니다.</p>
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" class="btn primary" id="btnCloseHelp">확인</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">완료!</div>
 
 <script>
@@ -463,6 +568,13 @@
 
   const welcomeScreen = document.getElementById('welcomeScreen');
   const mainApp = document.getElementById('mainApp');
+
+  const helpModal = document.getElementById('helpModal');
+  function openHelp() { helpModal.classList.add('open'); }
+  function closeHelp() { helpModal.classList.remove('open'); }
+  document.getElementById('btnHelpWelcome').addEventListener('click', openHelp);
+  document.getElementById('btnCloseHelp').addEventListener('click', closeHelp);
+  helpModal.addEventListener('click', (e) => { if (e.target === helpModal) closeHelp(); });
 
   if (!hasTeamParam) {
     welcomeScreen.style.display = 'block';
@@ -542,6 +654,14 @@
   let pinMode = 'unlock';
   let saveTimer = null;
   let evtSource = null;
+  let workerSearch = '';
+  let workerSiteFilter = 'all';
+  let workerUnackedOnly = false;
+  let workerShowAll = false;
+  let adminSearch = '';
+  let adminFilter = 'all';
+  let myWorkerNotFoundNotified = false;
+  let boardLoaded = false;
 
   let board = {
     pin: '1234',
@@ -690,6 +810,7 @@
           board.sites = Array.isArray(found.data.sites) ? JSON.parse(JSON.stringify(found.data.sites)) : JSON.parse(JSON.stringify(DEFAULT_SITES));
           board.workers = Array.isArray(found.data.workers) ? JSON.parse(JSON.stringify(found.data.workers)) : JSON.parse(JSON.stringify(DEFAULT_WORKERS));
           board.acks = savedAcks;
+          boardLoaded = true;
           renderAll();
           const key = `${dateVal}|${found.date}`;
           if (lastFallbackKey !== key) {
@@ -700,6 +821,7 @@
           board.sites = JSON.parse(JSON.stringify(DEFAULT_SITES));
           board.workers = JSON.parse(JSON.stringify(DEFAULT_WORKERS));
           board.acks = savedAcks;
+          boardLoaded = true;
           renderAll();
         }
       });
@@ -707,6 +829,7 @@
     }
     latestFetchToken++;
     lastFallbackKey = '';
+    boardLoaded = true;
     board.sites = Array.isArray(data.sites) ? data.sites : [];
     board.workers = Array.isArray(data.workers) ? data.workers : [];
     board.acks = (data.acks && typeof data.acks === 'object') ? data.acks : {};
@@ -716,6 +839,8 @@
   function connectStream() {
     if (evtSource) { try { evtSource.close(); } catch (e) {} evtSource = null; }
     setLive(false, '연결 중...');
+    boardLoaded = false;
+    myWorkerNotFoundNotified = false;
     // Initial fast fetch
     fetch(dbUrl(`/${dateVal}`))
       .then(r => r.json())
@@ -825,14 +950,104 @@
     });
   }
 
+  // ---- 내 배정(직원 고정) + 필터 도우미 ----
+  const MY_WORKER_KEY = `dispatch_my_worker_${teamId}`;
+  function loadMyWorker() {
+    try {
+      const raw = localStorage.getItem(MY_WORKER_KEY);
+      if (!raw) return null;
+      if (raw.trim().startsWith('{')) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && (obj.id || obj.name)) return obj;
+      } else if (raw.trim()) {
+        return { id: '', name: raw.trim() };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function saveMyWorker(w) {
+    try { localStorage.setItem(MY_WORKER_KEY, JSON.stringify({ id: w.id, name: w.name })); } catch (e) {}
+  }
+  function clearMyWorker() {
+    try { localStorage.removeItem(MY_WORKER_KEY); } catch (e) {}
+  }
+  function resolveMyWorker() {
+    const saved = loadMyWorker();
+    if (!saved || !Array.isArray(board.workers)) return null;
+    let w = saved.id ? board.workers.find(x => x.id === saved.id) : null;
+    if (!w && saved.name) w = board.workers.find(x => x.name === saved.name) || null;
+    if (w && w.id !== saved.id) saveMyWorker(w);
+    return w || null;
+  }
+  function handlePinClick(w) {
+    const my = resolveMyWorker();
+    if (my && my.id === w.id) {
+      clearMyWorker();
+      workerShowAll = false;
+      showToast('내 배정 고정을 해제했어요.');
+    } else {
+      saveMyWorker(w);
+      workerShowAll = false;
+      myWorkerNotFoundNotified = false;
+      showToast(`⭐ ${w.name}님! 이 폰에 고정했어요. 다음부터 열자마자 바로 보여요.`);
+    }
+    renderWorkerView();
+  }
+
+  // ---- 관리자 필터 (미확인만 / 이름 검색) ----
+  function getUnackedCount() {
+    const acks = board.acks || {};
+    return board.workers.filter(w => w.siteId && board.sites.some(s => s.id === w.siteId) && !acks[w.id]).length;
+  }
+  function adminMatches(w) {
+    const acks = board.acks || {};
+    const q = adminSearch.trim().toLowerCase();
+    if (q && !(w.name || '').toLowerCase().includes(q)) return false;
+    if (adminFilter === 'unacked') {
+      const assigned = w.siteId && board.sites.some(s => s.id === w.siteId);
+      if (!assigned || acks[w.id]) return false;
+    }
+    return true;
+  }
+  function renderAdminFilterChips() {
+    const bar = document.getElementById('adminFilterChips');
+    if (!bar) return;
+    const n = getUnackedCount();
+    const sig = `${adminFilter}|${n}`;
+    if (bar.dataset.sig === sig) return;
+    bar.dataset.sig = sig;
+    bar.innerHTML = `
+      <button type="button" class="filter-chip ${adminFilter === 'all' ? 'active' : ''}" data-admin-filter="all">전체</button>
+      <button type="button" class="filter-chip unacked ${adminFilter === 'unacked' ? 'active' : ''}" data-admin-filter="unacked">미확인만 (${n}명)</button>
+    `;
+    bar.querySelectorAll('[data-admin-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adminFilter = btn.dataset.adminFilter;
+        renderAdminFilterChips();
+        renderWorkers();
+      });
+    });
+  }
+  function resetAdminFilters() {
+    adminSearch = '';
+    adminFilter = 'all';
+    const inp = document.getElementById('adminSearch');
+    if (inp) inp.value = '';
+    renderAdminFilterChips();
+    renderWorkers();
+  }
+
   function renderWorkers() {
     const list = document.getElementById('workerList');
+    if (!list) return;
     if (document.activeElement && list.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {
       return;
     }
     list.innerHTML = '';
     const acks = board.acks || {};
-    board.workers.forEach(w => {
+    const visible = board.workers.filter(adminMatches);
+    // 필터는 화면 표시만 거를 뿐, 저장(pushBoard)은 항상 전체 board.workers를 그대로 보낸다.
+    visible.forEach(w => {
       const row = document.createElement('div');
       row.className = 'worker-row';
       const opts = [
@@ -854,7 +1069,7 @@
       `;
       row.querySelector('select').addEventListener('change', (e) => {
         w.siteId = e.target.value;
-        pushBoard(); renderSummary(); renderSites(); renderWorkerView();
+        pushBoard(); renderSummary(); renderSites(); renderWorkerView(); renderAdminFilterChips(); renderWorkers();
       });
       row.querySelector('.note-in').addEventListener('input', (e) => {
         w.note = e.target.value;
@@ -869,14 +1084,68 @@
       });
       list.appendChild(row);
     });
+    if (!visible.length) {
+      const filtering = adminSearch.trim().length > 0 || adminFilter !== 'all';
+      const empty = document.createElement('div');
+      empty.className = 'empty-hint';
+      empty.style.cssText = 'padding:14px 4px;text-align:center;font-size:13px;';
+      if (filtering) {
+        empty.innerHTML = `조건에 맞는 직원이 없어요. <button type="button" class="btn sm" data-reset-admin-filter="1" style="margin-left:6px;">필터 초기화</button>`;
+        empty.querySelector('[data-reset-admin-filter]').addEventListener('click', resetAdminFilters);
+      } else {
+        empty.textContent = '등록된 직원이 없어요. 아래에서 추가해 주세요.';
+      }
+      list.appendChild(empty);
+    }
   }
 
-  function renderWorkerView() {
-    const wrap = document.getElementById('workerView');
-    const acks = board.acks || {};
-    let html = '';
+  // ---- 직원 보기: 현장별 필터 + 이름 검색 + 내 배정 고정 ----
+  function renderWorkerChips() {
+    const bar = document.getElementById('workerSiteChips');
+    if (!bar) return;
+    if (workerSiteFilter !== 'all' && !board.sites.some(s => s.id === workerSiteFilter)) {
+      workerSiteFilter = 'all';
+    }
+    const sig = board.sites.map(s => s.id + ':' + s.name).join('|') + '|' + workerSiteFilter + '|' + (workerUnackedOnly ? '1' : '0');
+    if (bar.dataset.sig === sig) return;
+    bar.dataset.sig = sig;
+    let html = `<button type="button" class="filter-chip ${workerSiteFilter === 'all' ? 'active' : ''}" data-site-filter="all">전체</button>`;
     board.sites.forEach((s, idx) => {
+      html += `<button type="button" class="filter-chip ${workerSiteFilter === s.id ? 'active' : ''}" data-site-filter="${escapeHtml(s.id)}"><span>장소 ${idx + 1}</span><span class="chip-name">· ${escapeHtml(s.name)}</span></button>`;
+    });
+    html += `<button type="button" class="filter-chip unacked ${workerUnackedOnly ? 'active' : ''}" data-site-filter="__unacked">미확인만</button>`;
+    bar.innerHTML = html;
+    bar.querySelectorAll('[data-site-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.siteFilter;
+        if (v === '__unacked') workerUnackedOnly = !workerUnackedOnly;
+        else workerSiteFilter = v;
+        renderWorkerView();
+      });
+    });
+  }
+
+  function renderWorkerCards(myWorker) {
+    const wrap = document.getElementById('workerCards');
+    if (!wrap) return;
+    const acks = board.acks || {};
+    const q = workerSearch.trim().toLowerCase();
+    const filtering = q.length > 0 || workerSiteFilter !== 'all' || workerUnackedOnly;
+    const myId = myWorker ? myWorker.id : '';
+    const matchQ = (w) => !q || (w.name || '').toLowerCase().includes(q);
+    const pinBtnHtml = (w) => {
+      const isMine = myId && w.id === myId;
+      return `<button type="button" class="pin-btn ${isMine ? 'on' : ''}" data-pin="${escapeHtml(w.id)}">${isMine ? '⭐ 고정됨' : '⭐ 내 배정'}</button>`;
+    };
+    let html = '';
+    let count = 0;
+
+    board.sites.forEach((s, idx) => {
+      if (workerSiteFilter !== 'all' && workerSiteFilter !== s.id) return;
       const assigned = board.workers.filter(w => w.siteId === s.id);
+      const visible = assigned.filter(w => matchQ(w) && (!workerUnackedOnly || !acks[w.id]));
+      if (filtering && workerSiteFilter === 'all' && visible.length === 0) return;
+      count += visible.length;
       html += `
         <div class="view-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
@@ -884,14 +1153,14 @@
               <span class="site-badge" style="background:${COLORS[idx % COLORS.length]}">장소 ${idx + 1}</span>
               ${escapeHtml(s.name)}
             </h3>
-            <button type="button" class="btn sm primary" data-view-site-copy="${s.id}">카톡공지</button>
+            <button type="button" class="btn sm primary" data-view-site-copy="${escapeHtml(s.id)}">카톡공지</button>
           </div>
           <div class="view-line"><strong>출근</strong> ${escapeHtml(s.time || '-')} · ${escapeHtml(s.addr || '주소 미입력')}</div>
           <div class="view-line"><strong>업무</strong> ${escapeHtml(s.task || '-')}</div>
           ${s.memo ? `<div class="view-line"><strong>참고</strong> ${escapeHtml(s.memo)}</div>` : ''}
           <div class="view-workers">
-            ${assigned.length
-              ? assigned.map(w => {
+            ${visible.length
+              ? visible.map(w => {
                   const ackTime = acks[w.id];
                   return `
                   <div class="view-worker-item">
@@ -899,29 +1168,55 @@
                       <div class="name">${escapeHtml(w.name)} (${escapeHtml(w.role || '직원')})</div>
                       <div class="task">${escapeHtml(w.note || s.task || '담당 업무')}</div>
                     </div>
-                    <button type="button" class="ack-btn ${ackTime ? 'checked' : ''}" data-ack="${w.id}">
-                      ${ackTime ? `✅ 확인됨 (${ackTime})` : '확인하기'}
-                    </button>
+                    <div class="view-worker-actions">
+                      ${pinBtnHtml(w)}
+                      <button type="button" class="ack-btn ${ackTime ? 'checked' : ''}" data-ack="${escapeHtml(w.id)}">
+                        ${ackTime ? `✅ 확인됨 (${escapeHtml(ackTime)})` : '확인하기'}
+                      </button>
+                    </div>
                   </div>`;
                 }).join('')
-              : `<div class="empty-hint">배정 인원 없음</div>`
+              : `<div class="empty-hint">${filtering ? '조건에 맞는 직원이 없어요.' : '배정 인원 없음'}</div>`
             }
           </div>
         </div>
       `;
     });
-    const off = board.workers.filter(w => !w.siteId || !board.sites.some(s => s.id === w.siteId));
-    if (off.length) {
-      html += `
-        <div class="view-card">
-          <h3 style="margin:0 0 8px;font-size:17px;">대기 / 휴무</h3>
-          <div class="view-workers">
-            ${off.map(w => `<div class="view-worker-item"><span class="name">${escapeHtml(w.name)} (${escapeHtml(w.role || '직원')})</span><span class="task">${escapeHtml(w.note || '휴무')}</span></div>`).join('')}
+
+    if (workerSiteFilter === 'all' && !workerUnackedOnly) {
+      const off = board.workers.filter(w => (!w.siteId || !board.sites.some(s => s.id === w.siteId)) && matchQ(w));
+      if (off.length) {
+        count += off.length;
+        html += `
+          <div class="view-card">
+            <h3 style="margin:0 0 8px;font-size:17px;">대기 / 휴무</h3>
+            <div class="view-workers">
+              ${off.map(w => `
+                <div class="view-worker-item">
+                  <div>
+                    <span class="name">${escapeHtml(w.name)} (${escapeHtml(w.role || '직원')})</span>
+                    <span class="task" style="margin-left:6px;">${escapeHtml(w.note || '휴무')}</span>
+                  </div>
+                  <div class="view-worker-actions">${pinBtnHtml(w)}</div>
+                </div>`).join('')}
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }
+    }
+
+    if (filtering && count === 0) {
+      html = `<div class="view-card" style="text-align:center;">
+        <p style="margin:0 0 10px;color:var(--muted);font-size:14px;">조건에 맞는 직원이 없어요.</p>
+        <button type="button" class="btn sm" data-reset-worker-filter="1">필터 초기화</button>
+      </div>`;
+    } else if (filtering) {
+      html = `<div class="filter-meta"><span>조건에 맞는 직원 <strong>${count}명</strong></span><button type="button" class="btn sm ghost" data-reset-worker-filter="1">필터 초기화</button></div>` + html;
+    } else if (!html) {
+      html = `<div class="view-card"><div class="empty-hint">표시할 직원이 없어요.</div></div>`;
     }
     wrap.innerHTML = html;
+
     wrap.querySelectorAll('[data-ack]').forEach(btn => {
       btn.addEventListener('click', () => toggleAck(btn.dataset.ack));
     });
@@ -931,6 +1226,103 @@
         if (idx >= 0) openModal(`장소 ${idx + 1} 카톡 공지`, buildSiteText(board.sites[idx], idx));
       });
     });
+    wrap.querySelectorAll('[data-pin]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const w = board.workers.find(x => x.id === btn.dataset.pin);
+        if (w) handlePinClick(w);
+      });
+    });
+    wrap.querySelectorAll('[data-reset-worker-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        workerSearch = ''; workerSiteFilter = 'all'; workerUnackedOnly = false;
+        const inp = document.getElementById('workerSearch');
+        if (inp) inp.value = '';
+        renderWorkerView();
+      });
+    });
+  }
+
+  function renderMyPin(myWorker) {
+    const pinWrap = document.getElementById('myPinWrap');
+    const allWrap = document.getElementById('workerAll');
+    const summaryEl = document.getElementById('summary');
+    if (!pinWrap || !allWrap) return;
+    if (!myWorker) {
+      pinWrap.innerHTML = '';
+      allWrap.style.display = '';
+      if (summaryEl) summaryEl.style.display = '';
+      return;
+    }
+    const acks = board.acks || {};
+    const sIdx = board.sites.findIndex(s => s.id === myWorker.siteId);
+    const site = sIdx >= 0 ? board.sites[sIdx] : null;
+    const ackTime = acks[myWorker.id];
+    let body = '';
+    if (site) {
+      body = `
+        <div class="my-pin-site">
+          <span class="site-badge" style="background:${COLORS[sIdx % COLORS.length]}">장소 ${sIdx + 1}</span>
+          <span>${escapeHtml(site.name)}</span>
+        </div>
+        <div class="my-pin-rows">
+          <div class="my-pin-row"><span class="k">출근/집합</span><span class="v time">${escapeHtml(site.time || '-')}</span></div>
+          <div class="my-pin-row"><span class="k">위치/주소</span><span class="v">${escapeHtml(site.addr || '주소 미입력')}</span></div>
+          <div class="my-pin-row"><span class="k">주요 업무</span><span class="v">${escapeHtml(myWorker.note || site.task || '-')}</span></div>
+          ${site.memo ? `<div class="my-pin-row"><span class="k">참고</span><span class="v">${escapeHtml(site.memo)}</span></div>` : ''}
+        </div>
+        <button type="button" class="ack-btn big ${ackTime ? 'checked' : ''}" data-ack="${escapeHtml(myWorker.id)}">
+          ${ackTime ? `✅ 확인됨 (${escapeHtml(ackTime)})` : '확인하기'}
+        </button>
+      `;
+    } else {
+      body = `
+        <div class="my-pin-site"><span>이 날짜에는 배정이 없어요 (대기 / 휴무)</span></div>
+        ${myWorker.note ? `<div class="my-pin-rows"><div class="my-pin-row"><span class="k">참고</span><span class="v">${escapeHtml(myWorker.note)}</span></div></div>` : ''}
+      `;
+    }
+    pinWrap.innerHTML = `
+      <div class="my-pin-card">
+        <div class="my-pin-top">
+          <span class="my-pin-label">⭐ 내 배정</span>
+          <span class="my-pin-date">${koDate(dateVal)}</span>
+        </div>
+        <div class="my-pin-name">${escapeHtml(myWorker.name)} <span class="role">${escapeHtml(myWorker.role || '직원')}</span></div>
+        ${body}
+        <div class="my-pin-actions">
+          <button type="button" class="btn sm" id="btnShowAllWorkers">${workerShowAll ? '명단 접기' : '전체 명단 보기'}</button>
+          <button type="button" class="btn sm ghost" id="btnUnpinWorker">고정 해제</button>
+        </div>
+      </div>
+    `;
+    allWrap.style.display = workerShowAll ? '' : 'none';
+    if (summaryEl) summaryEl.style.display = (workerShowAll || currentTab !== 'worker') ? '' : 'none';
+    pinWrap.querySelectorAll('[data-ack]').forEach(btn => {
+      btn.addEventListener('click', () => toggleAck(btn.dataset.ack));
+    });
+    document.getElementById('btnShowAllWorkers').addEventListener('click', () => {
+      workerShowAll = !workerShowAll;
+      renderWorkerView();
+    });
+    document.getElementById('btnUnpinWorker').addEventListener('click', () => {
+      clearMyWorker();
+      workerShowAll = false;
+      showToast('내 배정 고정을 해제했어요.');
+      renderWorkerView();
+    });
+  }
+
+  function renderWorkerView() {
+    const myWorker = boardLoaded ? resolveMyWorker() : null;
+    if (!myWorker && boardLoaded && !myWorkerNotFoundNotified) {
+      const saved = loadMyWorker();
+      if (saved && saved.name) {
+        myWorkerNotFoundNotified = true;
+        showToast(`저장된 내 이름(${saved.name})이 이 명단에 없어요. 다시 선택해 주세요.`);
+      }
+    }
+    renderMyPin(myWorker);
+    renderWorkerChips();
+    renderWorkerCards(myWorker);
   }
 
   function buildSiteText(s, idx) {
@@ -983,9 +1375,14 @@
     ].filter(Boolean).join('\n');
   }
 
-  function openModal(title, text) {
+  function openModal(title, text, hint) {
     document.getElementById('modalTitle').textContent = title;
     document.getElementById('modalText').value = text;
+    const hintEl = document.getElementById('modalHint');
+    if (hintEl) {
+      hintEl.textContent = hint || '';
+      hintEl.style.display = hint ? '' : 'none';
+    }
     document.getElementById('copyModal').classList.add('open');
   }
 
@@ -994,12 +1391,14 @@
     document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.getElementById('workerView').style.display = tab === 'worker' ? '' : 'none';
     document.getElementById('adminView').style.display = tab === 'admin' ? '' : 'none';
+    renderWorkerView();
   }
 
   function renderAll() {
     renderDateBar();
     renderSummary();
     renderSites();
+    renderAdminFilterChips();
     renderWorkers();
     renderWorkerView();
   }
@@ -1009,6 +1408,16 @@
   document.getElementById('btnTomorrow').addEventListener('click', () => { dateVal = tomorrowStr; connectStream(); });
   document.getElementById('dateInput').addEventListener('change', (e) => {
     if (e.target.value) { dateVal = e.target.value; connectStream(); }
+  });
+  document.getElementById('btnHelp').addEventListener('click', openHelp);
+  document.getElementById('workerSearch').addEventListener('input', (e) => {
+    workerSearch = e.target.value;
+    renderWorkerCards(boardLoaded ? resolveMyWorker() : null);
+  });
+  document.getElementById('adminSearch').addEventListener('input', (e) => {
+    adminSearch = e.target.value;
+    renderAdminFilterChips();
+    renderWorkers();
   });
 
   document.querySelectorAll('.seg button').forEach(btn => {
@@ -1061,7 +1470,7 @@
 
   document.getElementById('btnShareLink').addEventListener('click', () => {
     const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
-    openModal('직원 공유 링크 (복사해서 단톡방에 보내세요)', shareUrl);
+    openModal('직원 공유 링크 (복사해서 단톡방에 보내세요)', shareUrl, '이 링크를 직원 공지방 상단 공지에 고정해 두세요.');
   });
   document.getElementById('btnChangeTeam').addEventListener('click', () => {
     location.href = location.pathname;
@@ -1080,6 +1489,9 @@
     const role = document.getElementById('newRole').value.trim();
     const phone = document.getElementById('newPhone').value.trim();
     board.workers.push({ id: 'w' + Date.now(), name, role, phone, siteId: board.sites[0] ? board.sites[0].id : '', note: '' });
+    adminSearch = ''; adminFilter = 'all';
+    const adminSearchEl = document.getElementById('adminSearch');
+    if (adminSearchEl) adminSearchEl.value = '';
     pushBoard(); e.target.reset(); renderAll();
     showToast(`${name}님이 추가됐어요!`);
   });
@@ -1189,7 +1601,7 @@
       adminUnlocked = true;
       switchTab('admin');
       const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
-      openModal('✨ 전용 배정판 완성! 직원에게 이 링크를 보내세요', shareUrl);
+      openModal('✨ 전용 배정판 완성! 직원에게 이 링크를 보내세요', shareUrl, '이 링크를 직원 공지방 상단 공지에 고정해 두세요.');
     }
   });
   connectStream();
