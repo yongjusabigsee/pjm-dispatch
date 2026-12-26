@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>스마트업무보드</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="📋 스마트업무보드">
+<meta property="og:description" content="링크 하나로 모든 직원이 실시간 배정 확인 & 확인 체크! 지점·현장·부서 무제한">
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js" integrity="sha384-dok87au0gKqJdxs7msEdBPNnKSRT+/mhTVzq+qOhcL464zXwvcrpjeWvyj1kCdq6" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #edf1f7;
+    --text: #111827;
+    --muted: #5b6474;
+    --border: #dde3ec;
+    --accent: #2563eb;
+    --accent-soft: #e8f0ff;
+    --ok: #15803d;
+    --ok-soft: #e6f7ec;
+    --warn: #b45309;
+    --warn-soft: #fff4e0;
+    --danger: #dc2626;
+    --radius: 14px;
+    --c0: #2563eb; --c1: #0d9488; --c2: #d97706; --c3: #7c3aed; --c4: #db2777;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141e;
+      --surface: #171e2c;
+      --surface-2: #1f293b;
+      --text: #f3f6fb;
+      --muted: #9aa5b8;
+      --border: #2a354a;
+      --accent: #60a5fa;
+      --accent-soft: #1b2c4d;
+      --ok: #4ade80;
+      --ok-soft: #152b20;
+      --warn: #fbbf24;
+      --warn-soft: #2e2412;
+      --danger: #f87171;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; min-height: 100%; overflow-x: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 960px; margin: 0 auto;
+    padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .brand h1 {
+    margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .live-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--warn-soft); color: var(--warn);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .live-pill.on { background: var(--ok-soft); color: var(--ok); }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  }
+  .brand p {
+    margin: 3px 0 0; font-size: 13px; color: var(--muted);
+  }
+  .date-bar {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 4px; border-radius: 999px;
+  }
+  .date-bar input[type="date"] {
+    border: none; background: transparent; color: var(--text);
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    padding: 6px 8px; outline: none;
+  }
+  .pill-btn {
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .pill-btn.active { background: var(--accent); color: #fff; }
+  .toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    margin-bottom: 14px;
+  }
+  .seg {
+    display: flex; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 3px;
+  }
+  .seg button {
+    min-height: 40px; padding: 0 14px; border: none; border-radius: 9px;
+    background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .seg button.active { background: var(--accent); color: #fff; }
+  .spacer { flex: 1; }
+  .btn {
+    min-height: 42px; padding: 0 14px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 14px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .btn.kakao { background: #FEE500; color: #191919; border-color: #e6ce00; font-weight: 800; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.sm { min-height: 36px; padding: 0 10px; font-size: 13px; border-radius: 9px; }
+
+  .team-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 12px; margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .team-bar strong { color: var(--muted); }
+  .team-badge {
+    font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); padding: 3px 10px; border-radius: 999px;
+  }
+
+  .summary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 8px; margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .stat .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .stat .val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .stat.warn .val { color: var(--warn); }
+  .stat.ok .val { color: var(--ok); }
+
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 16px 0 8px; gap: 8px; flex-wrap: wrap;
+  }
+  .section-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .sites-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .site-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .site-top { display: flex; align-items: center; gap: 8px; }
+  .site-badge {
+    min-width: 28px; height: 28px; padding: 0 8px; border-radius: 8px;
+    color: #fff; font-size: 13px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .site-title-in {
+    flex: 1; min-width: 0; font-size: 16px; font-weight: 800;
+    border: none; background: transparent; color: var(--text);
+    padding: 4px 6px; border-radius: 7px;
+  }
+  .site-title-in:focus { outline: 2px solid var(--accent); background: var(--surface-2); }
+  .field-row {
+    display: grid; grid-template-columns: 76px 1fr; gap: 6px; align-items: center;
+  }
+  .field-row label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .field-row input, .field-row textarea {
+    width: 100%; min-width: 0;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-family: inherit; font-size: 16px;
+    border-radius: 8px; padding: 7px 9px; resize: vertical;
+  }
+  .field-row textarea { min-height: 48px; }
+  .chip-list {
+    display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px;
+    padding-top: 4px; border-top: 1px dashed var(--border);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--accent-soft); color: var(--text);
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+  }
+  .chip.done { background: var(--ok-soft); color: var(--ok); }
+  .chip .role { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .chip button {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 14px; line-height: 1; cursor: pointer; padding: 0 2px;
+  }
+  .empty-hint { font-size: 12px; color: var(--muted); padding: 4px 0; }
+
+  .worker-list { display: flex; flex-direction: column; gap: 8px; }
+  .worker-row {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+    display: grid; grid-template-columns: minmax(110px, 1.1fr) minmax(115px, 1fr) minmax(130px, 1.4fr) auto;
+    gap: 8px; align-items: center;
+  }
+  @media (max-width: 640px) {
+    .worker-row { grid-template-columns: 1fr 1fr; }
+    .worker-row .note-in { grid-column: 1 / -1; }
+    .worker-row .row-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; }
+  }
+  .worker-row input, .worker-row select {
+    width: 100%; min-width: 0; min-height: 40px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-family: inherit; font-size: 16px;
+    border-radius: 9px; padding: 0 10px;
+  }
+  .worker-name { font-size: 15px; font-weight: 800; }
+  .worker-meta { font-size: 12px; color: var(--muted); }
+  .ack-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 999px; margin-left: 5px;
+    background: var(--ok-soft); color: var(--ok);
+  }
+
+  .add-box {
+    background: var(--surface); border: 1px dashed var(--border);
+    border-radius: 12px; padding: 12px; margin-top: 10px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .add-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .add-box #newPhone { grid-column: 1 / -1; }
+    .add-box .add-submit { grid-column: 1 / -1; }
+  }
+  .add-box input {
+    width: 100%; min-width: 0;
+    min-height: 42px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-family: inherit; border-radius: 9px; padding: 0 10px; font-size: 16px;
+  }
+
+  .view-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 12px;
+  }
+  .view-line { font-size: 14px; margin: 5px 0; color: var(--text); }
+  .view-line strong { color: var(--muted); margin-right: 6px; font-size: 13px; }
+  .view-workers { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .view-worker-item {
+    background: var(--surface-2); border-radius: 11px; padding: 10px 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .view-worker-item .name { font-weight: 800; font-size: 15px; }
+  .view-worker-item .task { font-size: 13px; color: var(--muted); }
+  .ack-btn {
+    min-height: 38px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .ack-btn.checked {
+    background: var(--ok); border-color: var(--ok); color: #fff;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 500px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal h3 { margin: 0; font-size: 18px; }
+  .modal textarea, .modal input {
+    width: 100%; min-width: 0; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    border-radius: 12px; padding: 11px 12px; font-family: inherit; font-size: 16px;
+  }
+  .modal textarea { min-height: 220px; line-height: 1.5; }
+  .toast {
+    position: fixed; bottom: calc(24px + env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #111827; color: #fff; padding: 10px 18px;
+    border-radius: 999px; font-size: 14px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Welcome Wizard (when opened without ?team=) */
+  .welcome-wrap {
+    max-width: 480px; margin: 36px auto; padding: 0 14px;
+  }
+  .welcome-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px 20px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .welcome-card h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .welcome-card p { margin: 0; font-size: 14px; color: var(--muted); }
+  .welcome-block {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .welcome-block h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .welcome-block input {
+    min-height: 44px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); border-radius: 10px; padding: 0 12px; font-size: 15px;
+    font-family: inherit;
+  }
+  .recent-btn {
+    min-height: 42px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--accent-soft);
+    color: var(--accent); font-size: 14px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<!-- Welcome Screen (shown when no ?team= param) -->
+<div class="welcome-wrap" id="welcomeScreen" style="display:none;">
+  <div class="welcome-card">
+    <div>
+      <h1>📋 스마트업무보드</h1>
+      <p style="margin-top:4px;">복잡한 가입·설치 없이 10초 만에 우리 회사 전용 실시간 보드를 만드세요.</p>
+    </div>
+
+    <div id="recentWrap" style="display:none;">
+      <button type="button" class="recent-btn" id="btnOpenRecent">
+        <span>최근 열었던 팀 바로가기</span>
+        <span id="recentTeamLabel"></span>
+      </button>
+    </div>
+
+    <form class="welcome-block" id="createTeamForm">
+      <h2>✨ 우리 회사 새 배정판 만들기</h2>
+      <input type="text" id="createTeamName" placeholder="회사·지점 이름 (예: 대성건설, 우리은행수원)" required>
+      <input type="password" id="createTeamPin" inputmode="numeric" placeholder="관리자 비밀번호 (4자리 이상, 예: 2580)" minlength="4" required>
+      <button type="submit" class="btn primary" style="justify-content:center;min-height:46px;">전용 배정판 만들기</button>
+    </form>
+
+    <form class="welcome-block" id="joinTeamForm">
+      <h2>🔑 기존 팀 코드로 입장</h2>
+      <input type="text" id="joinTeamCode" placeholder="전달받은 팀 코드 입력 (예: 파시안-4821)" required>
+      <button type="submit" class="btn" style="justify-content:center;min-height:44px;">입장하기</button>
+    </form>
+
+    <p style="font-size:12px;text-align:center;">직원은 단톡방에서 받은 전용 링크를 누르면 이 화면 없이 바로 <strong>직원 보기</strong>로 열려요.</p>
+  </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none;">
+  <header class="topbar">
+    <div class="brand">
+      <h1>
+        스마트업무보드
+        <span class="live-pill" id="livePill"><span class="live-dot"></span><span id="liveText">연결 중...</span></span>
+      </h1>
+      <p id="dateSubtitle">지점·현장·부서 무제한 · 실시간 동기화</p>
+    </div>
+    <div class="date-bar">
+      <button type="button" class="pill-btn" id="btnToday">오늘</button>
+      <button type="button" class="pill-btn active" id="btnTomorrow">내일</button>
+      <input type="date" id="dateInput" aria-label="배정 날짜">
+    </div>
+  </header>
+
+  <div class="team-bar">
+    <strong>팀/회사 코드</strong>
+    <span class="team-badge" id="teamBadge">default</span>
+    <span style="color:var(--muted);font-size:12px;">이 링크를 받은 직원들과 실시간 공유</span>
+    <div class="spacer"></div>
+    <button type="button" class="btn sm" id="btnShareLink">직원 링크 복사</button>
+    <button type="button" class="btn sm ghost" id="btnChangeTeam">팀 변경</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="seg" role="tablist" aria-label="보기 모드">
+      <button type="button" class="active" data-tab="worker">직원 보기</button>
+      <button type="button" data-tab="admin">관리자 배정 🔒</button>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="btn primary" id="btnCopyAll">전체 카톡공지</button>
+  </div>
+
+  <section class="summary" id="summary"></section>
+
+  <!-- Worker View (Default landing for employees!) -->
+  <section id="workerView"></section>
+
+  <!-- Admin View (PIN protected) -->
+  <section id="adminView" style="display:none;">
+    <div class="section-head">
+      <h2>배정 장소 (현장 · 지점 · 부서)</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn sm" id="btnChangePin">관리자 비번 변경</button>
+        <button type="button" class="btn sm primary" id="btnAddSite">+ 장소 추가</button>
+      </div>
+    </div>
+    <div class="sites-grid" id="sitesGrid"></div>
+
+    <div class="section-head" style="margin-top:22px;">
+      <h2>직원 배정 (저장 시 모든 직원 폰에 실시간 반영)</h2>
+      <button type="button" class="btn sm ghost" id="btnResetDemo">예시 초기화</button>
+    </div>
+    <div class="worker-list" id="workerList"></div>
+
+    <form class="add-box" id="addWorkerForm">
+      <input type="text" id="newName" placeholder="직원 이름 (예: 홍길동)" required>
+      <input type="text" id="newRole" placeholder="직책/역할 (예: 반장, 계장)">
+      <input type="text" id="newPhone" placeholder="연락처 (선택)">
+      <button type="submit" class="btn primary add-submit">+ 직원 추가</button>
+    </form>
+  </section>
+</div>
+
+<!-- Copy Preview Modal -->
+<div class="modal-bg" id="copyModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="modalTitle">카톡 공지 미리보기</h3>
+    <textarea id="modalText" readonly></textarea>
+    <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.45;">카카오톡 보내기는 핵심 요약(최대 200자)과 <strong>배정판 바로 열기</strong> 버튼을 보냅니다. 전체 문구는 <strong>복사하기</strong>로 붙여 넣으세요.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button type="button" class="btn" id="btnCloseModal">닫기</button>
+      <button type="button" class="btn" id="btnNativeShare">다른 앱 공유</button>
+      <button type="button" class="btn ok" id="btnDoCopy">복사하기</button>
+      <button type="button" class="btn kakao" id="btnKakaoShare">카카오톡 보내기</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN Modal -->
+<div class="modal-bg" id="pinModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="pinTitle">관리자 비밀번호 입력</h3>
+    <p id="pinHint" style="margin:0;font-size:13px;color:var(--muted);">처음 기본 비밀번호는 <strong>1234</strong>예요.</p>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="비밀번호 입력">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="btn" id="btnCancelPin">취소</button>
+      <button type="button" class="btn primary" id="btnSubmitPin">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">완료!</div>
+
+<script>
+(() => {
+  const DB_BASE = 'https://pjm-dispatch-aaefd-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const COLORS = ['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+
+  const params = new URLSearchParams(location.search);
+  const hasTeamParam = params.has('team') && params.get('team').trim().length > 0;
+  const rawTeam = hasTeamParam ? params.get('team').trim() : '';
+  const teamId = rawTeam.replace(/[.#$\[\]/\s]/g, '_');
+
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const mainApp = document.getElementById('mainApp');
+
+  if (!hasTeamParam) {
+    welcomeScreen.style.display = 'block';
+    const lastTeam = localStorage.getItem('dispatch_last_team');
+    if (lastTeam) {
+      document.getElementById('recentWrap').style.display = 'block';
+      document.getElementById('recentTeamLabel').textContent = `${lastTeam} →`;
+      document.getElementById('btnOpenRecent').addEventListener('click', () => {
+        location.search = `?team=${encodeURIComponent(lastTeam)}`;
+      });
+    }
+    document.getElementById('createTeamForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById('createTeamName').value.trim();
+      const pinVal = document.getElementById('createTeamPin').value.trim();
+      if (!rawName || pinVal.length < 4) return;
+      const safeName = rawName.replace(/[.#$\[\]/\s]/g, '');
+      const rand4 = String(Math.floor(1000 + Math.random() * 9000));
+      const newTeam = `${safeName || 'team'}-${rand4}`;
+      try {
+        await fetch(`${DB_BASE}/boards/${encodeURIComponent(newTeam)}/meta/pin.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pinVal)
+        });
+      } catch (err) {}
+      localStorage.setItem('dispatch_last_team', newTeam);
+      sessionStorage.setItem('dispatch_auto_admin', newTeam);
+      location.search = `?team=${encodeURIComponent(newTeam)}`;
+    });
+    document.getElementById('joinTeamForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('joinTeamCode').value.trim().replace(/[.#$\[\]/\s]/g, '_');
+      if (!code) return;
+      localStorage.setItem('dispatch_last_team', code);
+      location.search = `?team=${encodeURIComponent(code)}`;
+    });
+    return;
+  }
+
+  mainApp.style.display = 'block';
+  localStorage.setItem('dispatch_last_team', teamId);
+  document.getElementById('teamBadge').textContent = teamId;
+
+  function formatDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function koDate(str) {
+    if (!str) return '';
+    const [y, m, d] = str.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return `${m}월 ${d}일 (${['일','월','화','수','목','금','토'][dt.getDay()]})`;
+  }
+  function nowHHMM() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  const todayStr = formatDate(new Date());
+  const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+  const tomorrowStr = formatDate(tmr);
+
+  const DEFAULT_SITES = [
+    { id: 's1', name: '수원 영통 지점·현장', addr: '수원시 영통구', time: '08:30', task: '업무 개시 준비 및 고객 응대/시공', memo: '도착 후 아래 [확인하기] 눌러 주세요' },
+    { id: 's2', name: '화성 동탄 지점·현장', addr: '화성시 동탄', time: '09:00', task: '납품·설치 / 외근 지원', memo: '담당자 출발 전 확인 연락' }
+  ];
+  const DEFAULT_WORKERS = [
+    { id: 'w1', name: '김철수', role: '팀장', phone: '010-1234-5678', siteId: 's1', note: '총괄 진행' },
+    { id: 'w2', name: '박영희', role: '담당', phone: '010-2345-6789', siteId: 's1', note: '오전 창구/현장 지원' },
+    { id: 'w3', name: '이민수', role: '담당', phone: '010-3456-7890', siteId: 's2', note: '장비·서류 지참' },
+    { id: 'w4', name: '정지은', role: '지원', phone: '010-4567-8901', siteId: '', note: '대기 / 휴무' }
+  ];
+
+  let dateVal = tomorrowStr;
+  let adminUnlocked = false;
+  let currentTab = 'worker';
+  let pinMode = 'unlock';
+  let saveTimer = null;
+  let evtSource = null;
+
+  let board = {
+    pin: '1234',
+    hasCustomPin: false,
+    sites: JSON.parse(JSON.stringify(DEFAULT_SITES)),
+    workers: JSON.parse(JSON.stringify(DEFAULT_WORKERS)),
+    acks: {}
+  };
+
+  const livePill = document.getElementById('livePill');
+  const liveText = document.getElementById('liveText');
+  function setLive(on, text) {
+    livePill.classList.toggle('on', on);
+    liveText.textContent = text;
+  }
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function dbUrl(sub = '') {
+    return `${DB_BASE}/boards/${encodeURIComponent(teamId)}${sub}.json`;
+  }
+
+  async function pushBoard() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(dbUrl(`/${dateVal}`), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sites: board.sites,
+            workers: board.workers,
+            acks: board.acks || {},
+            updatedAt: Date.now()
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setLive(true, '실시간 저장됨');
+      } catch (e) {
+        setLive(false, '저장 오류');
+        showToast('실시간 저장에 실패했어요. 인터넷을 확인해 주세요.');
+      }
+    }, 220);
+  }
+
+  async function pushPin(newPin) {
+    try {
+      await fetch(dbUrl('/meta/pin'), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newPin)
+      });
+      board.pin = newPin;
+      board.hasCustomPin = true;
+      showToast('관리자 비밀번호가 변경됐어요!');
+    } catch (e) {
+      showToast('비밀번호 저장에 실패했어요.');
+    }
+  }
+
+  async function toggleAck(workerId) {
+    if (!board.acks) board.acks = {};
+    const cur = board.acks[workerId];
+    const nextVal = cur ? null : nowHHMM();
+    try {
+      if (nextVal) {
+        board.acks[workerId] = nextVal;
+        await fetch(dbUrl(`/${dateVal}/acks/${encodeURIComponent(workerId)}`), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(nextVal)
+        });
+        showToast(`확인 완료 (${nextVal}) 전송됐어요!`);
+      } else {
+        delete board.acks[workerId];
+        await fetch(dbUrl(`/${dateVal}/acks/${encodeURIComponent(workerId)}`), {
+          method: 'DELETE'
+        });
+        showToast('확인 표시가 취소됐어요.');
+      }
+      renderAll();
+    } catch (e) {
+      showToast('전송 실패. 다시 눌러 주세요.');
+    }
+  }
+
+  async function loadPin() {
+    try {
+      const r = await fetch(dbUrl('/meta/pin'));
+      const val = await r.json();
+      if (typeof val === 'string' && val.trim()) {
+        board.pin = val.trim();
+        board.hasCustomPin = true;
+      }
+    } catch (e) {}
+  }
+
+  async function loadLatestFallback() {
+    try {
+      const r = await fetch(dbUrl('') + '?shallow=true');
+      const keysObj = await r.json();
+      if (!keysObj || typeof keysObj !== 'object') return null;
+      const dates = Object.keys(keysObj).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k !== dateVal).sort();
+      if (!dates.length) return null;
+      const earlier = dates.filter(k => k < dateVal);
+      const picked = earlier.length ? earlier[earlier.length - 1] : dates[dates.length - 1];
+      const dr = await fetch(dbUrl(`/${picked}`));
+      const dData = await dr.json();
+      if (!dData || (typeof dData !== 'object')) return null;
+      const hasWorkers = Array.isArray(dData.workers) && dData.workers.length > 0;
+      const hasSites = Array.isArray(dData.sites) && dData.sites.length > 0;
+      if (!hasWorkers && !hasSites) return null;
+      return { date: picked, data: dData };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let latestFetchToken = 0;
+  function applyRemote(data) {
+    if (!data) {
+      const myToken = ++latestFetchToken;
+      loadLatestFallback().then(found => {
+        if (myToken !== latestFetchToken) return;
+        if (found) {
+          board.sites = Array.isArray(found.data.sites) ? JSON.parse(JSON.stringify(found.data.sites)) : JSON.parse(JSON.stringify(DEFAULT_SITES));
+          board.workers = Array.isArray(found.data.workers) ? JSON.parse(JSON.stringify(found.data.workers)) : JSON.parse(JSON.stringify(DEFAULT_WORKERS));
+          board.acks = {};
+          renderAll();
+          showToast(`${koDate(found.date)} 명단·현장을 불러왔어요.`);
+        } else {
+          board.sites = JSON.parse(JSON.stringify(DEFAULT_SITES));
+          board.workers = JSON.parse(JSON.stringify(DEFAULT_WORKERS));
+          board.acks = {};
+          renderAll();
+        }
+      });
+      return;
+    }
+    latestFetchToken++;
+    board.sites = Array.isArray(data.sites) ? data.sites : [];
+    board.workers = Array.isArray(data.workers) ? data.workers : [];
+    board.acks = (data.acks && typeof data.acks === 'object') ? data.acks : {};
+    renderAll();
+  }
+
+  function connectStream() {
+    if (evtSource) { try { evtSource.close(); } catch (e) {} evtSource = null; }
+    setLive(false, '연결 중...');
+    // Initial fast fetch
+    fetch(dbUrl(`/${dateVal}`))
+      .then(r => r.json())
+      .then(data => { applyRemote(data); setLive(true, '실시간 연결됨'); })
+      .catch(() => setLive(false, '연결 실패'));
+
+    // Real-time SSE listener (Firebase RTDB native!)
+    if (window.EventSource) {
+      evtSource = new EventSource(dbUrl(`/${dateVal}`));
+      const handleMsg = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (!msg) return;
+          setLive(true, '실시간 연결됨');
+          if (msg.path === '/') {
+            applyRemote(msg.data);
+          } else {
+            // Re-fetch lightweight snapshot for partial path updates (e.g. /acks/w1)
+            fetch(dbUrl(`/${dateVal}`))
+              .then(r => r.json())
+              .then(applyRemote)
+              .catch(() => {});
+          }
+        } catch (e) {}
+      };
+      evtSource.addEventListener('put', handleMsg);
+      evtSource.addEventListener('patch', handleMsg);
+      evtSource.onerror = () => setLive(false, '재연결 중...');
+    }
+  }
+
+  function renderDateBar() {
+    document.getElementById('dateInput').value = dateVal;
+    document.getElementById('btnToday').classList.toggle('active', dateVal === todayStr);
+    document.getElementById('btnTomorrow').classList.toggle('active', dateVal === tomorrowStr);
+    document.getElementById('dateSubtitle').textContent = `${koDate(dateVal)} 실시간 배정 · 총 ${board.sites.length}곳`;
+  }
+
+  function renderSummary() {
+    const sites = board.sites;
+    const workers = board.workers;
+    const acks = board.acks || {};
+    const assigned = workers.filter(w => w.siteId && sites.some(s => s.id === w.siteId));
+    const ackedCount = assigned.filter(w => Boolean(acks[w.id])).length;
+    document.getElementById('summary').innerHTML = `
+      <div class="stat"><div class="label">배정 장소</div><div class="val">${sites.length}곳</div></div>
+      <div class="stat"><div class="label">배정 인원</div><div class="val">${assigned.length}명</div></div>
+      <div class="stat ok"><div class="label">확인 완료</div><div class="val">${ackedCount}명</div></div>
+      <div class="stat ${assigned.length - ackedCount > 0 ? 'warn' : ''}"><div class="label">미확인</div><div class="val">${assigned.length - ackedCount}명</div></div>
+    `;
+  }
+
+  function renderSites() {
+    const grid = document.getElementById('sitesGrid');
+    if (document.activeElement && grid.contains(document.activeElement) && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+      return;
+    }
+    grid.innerHTML = '';
+    const acks = board.acks || {};
+    board.sites.forEach((s, idx) => {
+      const assigned = board.workers.filter(w => w.siteId === s.id);
+      const card = document.createElement('div');
+      card.className = 'site-card';
+      card.innerHTML = `
+        <div class="site-top">
+          <span class="site-badge" style="background:${COLORS[idx % COLORS.length]}">장소 ${idx + 1}</span>
+          <input class="site-title-in" data-field="name" value="${escapeHtml(s.name)}" placeholder="현장/지점 이름">
+          <button type="button" class="btn sm primary" data-site-copy="${s.id}">카톡공지</button>
+          ${board.sites.length > 1 ? `<button type="button" class="btn sm ghost" data-del-site="${s.id}">삭제</button>` : ''}
+        </div>
+        <div class="field-row"><label>출근/집합</label><input type="text" data-field="time" value="${escapeHtml(s.time)}" placeholder="예: 08:30"></div>
+        <div class="field-row"><label>위치/주소</label><input type="text" data-field="addr" value="${escapeHtml(s.addr)}" placeholder="예: 수원시 영통구"></div>
+        <div class="field-row"><label>주요 업무</label><textarea data-field="task" placeholder="할 일">${escapeHtml(s.task)}</textarea></div>
+        <div class="field-row"><label>공지/참고</label><input type="text" data-field="memo" value="${escapeHtml(s.memo)}" placeholder="준비물·안내사항"></div>
+        <div class="chip-list">
+          ${assigned.length
+            ? assigned.map(w => `<span class="chip ${acks[w.id] ? 'done' : ''}">${acks[w.id] ? '✅ ' : ''}${escapeHtml(w.name)} <span class="role">${escapeHtml(w.role)}</span><button type="button" data-unassign="${w.id}">×</button></span>`).join('')
+            : `<span class="empty-hint">배정된 직원이 없어요.</span>`
+          }
+        </div>
+      `;
+      card.querySelectorAll('[data-field]').forEach(el => {
+        el.addEventListener('input', () => {
+          s[el.dataset.field] = el.value;
+          pushBoard();
+          renderWorkerView();
+        });
+      });
+      card.querySelector('[data-site-copy]').addEventListener('click', () => {
+        openModal(`장소 ${idx + 1} 카톡 공지`, buildSiteText(s, idx));
+      });
+      const delBtn = card.querySelector('[data-del-site]');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          board.sites = board.sites.filter(x => x.id !== s.id);
+          board.workers.forEach(w => { if (w.siteId === s.id) w.siteId = ''; });
+          pushBoard(); renderAll();
+        });
+      }
+      card.querySelectorAll('[data-unassign]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = board.workers.find(x => x.id === btn.dataset.unassign);
+          if (w) { w.siteId = ''; pushBoard(); renderAll(); }
+        });
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderWorkers() {
+    const list = document.getElementById('workerList');
+    if (document.activeElement && list.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {
+      return;
+    }
+    list.innerHTML = '';
+    const acks = board.acks || {};
+    board.workers.forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'worker-row';
+      const opts = [
+        `<option value="">대기 / 휴무</option>`,
+        ...board.sites.map((s, idx) => `<option value="${s.id}" ${w.siteId === s.id ? 'selected' : ''}>장소${idx + 1} · ${escapeHtml(s.name)}</option>`)
+      ].join('');
+      const ackTime = acks[w.id];
+      row.innerHTML = `
+        <div>
+          <div class="worker-name">${escapeHtml(w.name)}${ackTime ? `<span class="ack-badge">확인 ${ackTime}</span>` : ''}</div>
+          <div class="worker-meta">${escapeHtml(w.role || '직원')}${w.phone ? ' · ' + escapeHtml(w.phone) : ''}</div>
+        </div>
+        <select aria-label="${escapeHtml(w.name)} 배정">${opts}</select>
+        <input class="note-in" type="text" value="${escapeHtml(w.note)}" placeholder="개별 업무">
+        <div class="row-actions" style="display:flex;gap:4px;">
+          <button type="button" class="btn sm" data-dm="${w.id}">개별카톡</button>
+          <button type="button" class="btn sm ghost" data-del-w="${w.id}" style="color:var(--danger)">삭제</button>
+        </div>
+      `;
+      row.querySelector('select').addEventListener('change', (e) => {
+        w.siteId = e.target.value;
+        pushBoard(); renderSummary(); renderSites(); renderWorkerView();
+      });
+      row.querySelector('.note-in').addEventListener('input', (e) => {
+        w.note = e.target.value;
+        pushBoard(); renderWorkerView();
+      });
+      row.querySelector('[data-dm]').addEventListener('click', () => {
+        openModal(`${w.name}님 개별 안내`, buildWorkerText(w));
+      });
+      row.querySelector('[data-del-w]').addEventListener('click', () => {
+        board.workers = board.workers.filter(x => x.id !== w.id);
+        pushBoard(); renderAll();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function renderWorkerView() {
+    const wrap = document.getElementById('workerView');
+    const acks = board.acks || {};
+    let html = '';
+    board.sites.forEach((s, idx) => {
+      const assigned = board.workers.filter(w => w.siteId === s.id);
+      html += `
+        <div class="view-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <h3 style="margin:0;font-size:18px;display:flex;align-items:center;gap:8px;">
+              <span class="site-badge" style="background:${COLORS[idx % COLORS.length]}">장소 ${idx + 1}</span>
+              ${escapeHtml(s.name)}
+            </h3>
+            <button type="button" class="btn sm primary" data-view-site-copy="${s.id}">카톡공지</button>
+          </div>
+          <div class="view-line"><strong>출근</strong> ${escapeHtml(s.time || '-')} · ${escapeHtml(s.addr || '주소 미입력')}</div>
+          <div class="view-line"><strong>업무</strong> ${escapeHtml(s.task || '-')}</div>
+          ${s.memo ? `<div class="view-line"><strong>참고</strong> ${escapeHtml(s.memo)}</div>` : ''}
+          <div class="view-workers">
+            ${assigned.length
+              ? assigned.map(w => {
+                  const ackTime = acks[w.id];
+                  return `
+                  <div class="view-worker-item">
+                    <div>
+                      <div class="name">${escapeHtml(w.name)} (${escapeHtml(w.role || '직원')})</div>
+                      <div class="task">${escapeHtml(w.note || s.task || '담당 업무')}</div>
+                    </div>
+                    <button type="button" class="ack-btn ${ackTime ? 'checked' : ''}" data-ack="${w.id}">
+                      ${ackTime ? `✅ 확인됨 (${ackTime})` : '확인하기'}
+                    </button>
+                  </div>`;
+                }).join('')
+              : `<div class="empty-hint">배정 인원 없음</div>`
+            }
+          </div>
+        </div>
+      `;
+    });
+    const off = board.workers.filter(w => !w.siteId || !board.sites.some(s => s.id === w.siteId));
+    if (off.length) {
+      html += `
+        <div class="view-card">
+          <h3 style="margin:0 0 8px;font-size:17px;">대기 / 휴무</h3>
+          <div class="view-workers">
+            ${off.map(w => `<div class="view-worker-item"><span class="name">${escapeHtml(w.name)} (${escapeHtml(w.role || '직원')})</span><span class="task">${escapeHtml(w.note || '휴무')}</span></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-ack]').forEach(btn => {
+      btn.addEventListener('click', () => toggleAck(btn.dataset.ack));
+    });
+    wrap.querySelectorAll('[data-view-site-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = board.sites.findIndex(x => x.id === btn.dataset.viewSiteCopy);
+        if (idx >= 0) openModal(`장소 ${idx + 1} 카톡 공지`, buildSiteText(board.sites[idx], idx));
+      });
+    });
+  }
+
+  function buildSiteText(s, idx) {
+    const assigned = board.workers.filter(w => w.siteId === s.id);
+    const lines = [
+      `[${koDate(dateVal)} 장소${idx + 1} 업무·현장 안내]`,
+      `■ 장소: ${s.name}`,
+      s.time ? `- 출근/집합: ${s.time}` : '',
+      s.addr ? `- 위치: ${s.addr}` : '',
+      s.task ? `- 주요 업무: ${s.task}` : '',
+      s.memo ? `- 참고: ${s.memo}` : '',
+      '',
+      assigned.length ? `■ 배정 인원 (${assigned.length}명)` : '■ 배정 인원: 없음',
+      ...assigned.map(w => `- ${w.name} (${w.role || '직원'})${w.note ? ' : ' + w.note : ''}`),
+      '',
+      `실시간 확인 링크: ${location.href.split('#')[0]}`
+    ];
+    return lines.filter((v, i, a) => v !== '' || a[i - 1] !== '').join('\n');
+  }
+
+  function buildAllText() {
+    const lines = [`[${koDate(dateVal)} 스마트업무보드 배정 안내]`, ''];
+    board.sites.forEach((s, idx) => {
+      const assigned = board.workers.filter(w => w.siteId === s.id);
+      lines.push(`■ 장소${idx + 1}: ${s.name}`);
+      if (s.time || s.addr) lines.push(`- 출근: ${s.time || '-'} / ${s.addr || '-'}`);
+      if (s.task) lines.push(`- 업무: ${s.task}`);
+      if (s.memo) lines.push(`- 참고: ${s.memo}`);
+      lines.push(assigned.length
+        ? `- 배정(${assigned.length}명): ` + assigned.map(w => w.note ? `${w.name}(${w.note})` : w.name).join(', ')
+        : '- 배정: 없음');
+      lines.push('');
+    });
+    lines.push(`👇 아래 링크에서 본인 이름 옆 [확인하기] 눌러 주세요!\n${location.href.split('#')[0]}`);
+    return lines.join('\n');
+  }
+
+  function buildWorkerText(w) {
+    const idx = board.sites.findIndex(s => s.id === w.siteId);
+    if (idx < 0) return `[${koDate(dateVal)} 근무 안내]\n${w.name}님, 내일은 대기/휴무입니다.`;
+    const s = board.sites[idx];
+    return [
+      `[${koDate(dateVal)} 배정 안내]`,
+      `${w.name}님 안내드립니다.`,
+      `- 장소: ${s.name}`,
+      `- 출근/위치: ${s.time || '-'} / ${s.addr || '-'}`,
+      `- 업무: ${w.note || s.task || '-'}`,
+      s.memo ? `- 참고: ${s.memo}` : '',
+      `\n확인 체크 링크: ${location.href.split('#')[0]}`
+    ].filter(Boolean).join('\n');
+  }
+
+  function openModal(title, text) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalText').value = text;
+    document.getElementById('copyModal').classList.add('open');
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('workerView').style.display = tab === 'worker' ? '' : 'none';
+    document.getElementById('adminView').style.display = tab === 'admin' ? '' : 'none';
+  }
+
+  function renderAll() {
+    renderDateBar();
+    renderSummary();
+    renderSites();
+    renderWorkers();
+    renderWorkerView();
+  }
+
+  // Events
+  document.getElementById('btnToday').addEventListener('click', () => { dateVal = todayStr; connectStream(); });
+  document.getElementById('btnTomorrow').addEventListener('click', () => { dateVal = tomorrowStr; connectStream(); });
+  document.getElementById('dateInput').addEventListener('change', (e) => {
+    if (e.target.value) { dateVal = e.target.value; connectStream(); }
+  });
+
+  document.querySelectorAll('.seg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.tab === 'admin' && !adminUnlocked) {
+        pinMode = 'unlock';
+        document.getElementById('pinTitle').textContent = '관리자 비밀번호 입력';
+        document.getElementById('pinHint').innerHTML = board.hasCustomPin
+          ? '배정판 생성 시 설정한 <strong>관리자 비밀번호</strong>를 입력해 주세요.'
+          : '처음 기본 비밀번호는 <strong>1234</strong>예요.';
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinModal').classList.add('open');
+        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+        return;
+      }
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  document.getElementById('btnChangePin').addEventListener('click', () => {
+    pinMode = 'change';
+    document.getElementById('pinTitle').textContent = '새 관리자 비밀번호 설정';
+    document.getElementById('pinHint').textContent = '4자리 이상 숫자나 문자로 정해 주세요.';
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinModal').classList.add('open');
+    setTimeout(() => document.getElementById('pinInput').focus(), 100);
+  });
+
+  document.getElementById('btnCancelPin').addEventListener('click', () => {
+    document.getElementById('pinModal').classList.remove('open');
+  });
+  document.getElementById('btnSubmitPin').addEventListener('click', async () => {
+    const val = document.getElementById('pinInput').value.trim();
+    if (pinMode === 'unlock') {
+      await loadPin();
+      if (val === board.pin) {
+        adminUnlocked = true;
+        document.getElementById('pinModal').classList.remove('open');
+        switchTab('admin');
+        showToast('관리자 모드로 전환됐어요!');
+      } else {
+        showToast('비밀번호가 맞지 않아요.');
+      }
+    } else {
+      if (val.length < 4) { showToast('4자리 이상으로 입력해 주세요.'); return; }
+      pushPin(val);
+      document.getElementById('pinModal').classList.remove('open');
+    }
+  });
+
+  document.getElementById('btnShareLink').addEventListener('click', () => {
+    const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
+    openModal('직원 공유 링크 (복사해서 단톡방에 보내세요)', shareUrl);
+  });
+  document.getElementById('btnChangeTeam').addEventListener('click', () => {
+    location.href = location.pathname;
+  });
+
+  document.getElementById('btnAddSite').addEventListener('click', () => {
+    const n = board.sites.length + 1;
+    board.sites.push({ id: 's' + Date.now(), name: `새 장소 ${n}`, addr: '', time: '09:00', task: '', memo: '' });
+    pushBoard(); renderAll();
+    showToast(`장소 ${n}이 추가됐어요!`);
+  });
+  document.getElementById('addWorkerForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('newName').value.trim();
+    if (!name) return;
+    const role = document.getElementById('newRole').value.trim();
+    const phone = document.getElementById('newPhone').value.trim();
+    board.workers.push({ id: 'w' + Date.now(), name, role, phone, siteId: board.sites[0] ? board.sites[0].id : '', note: '' });
+    pushBoard(); e.target.reset(); renderAll();
+    showToast(`${name}님이 추가됐어요!`);
+  });
+  document.getElementById('btnResetDemo').addEventListener('click', () => {
+    board.sites = JSON.parse(JSON.stringify(DEFAULT_SITES));
+    board.workers = JSON.parse(JSON.stringify(DEFAULT_WORKERS));
+    board.acks = {};
+    pushBoard(); renderAll();
+    showToast('예시 데이터로 초기화됐어요!');
+  });
+  document.getElementById('btnCopyAll').addEventListener('click', () => {
+    openModal('전체 카톡 공지 미리보기', buildAllText());
+  });
+  document.getElementById('btnCloseModal').addEventListener('click', () => {
+    document.getElementById('copyModal').classList.remove('open');
+  });
+  document.getElementById('copyModal').addEventListener('click', (e) => {
+    if (e.target.id === 'copyModal') document.getElementById('copyModal').classList.remove('open');
+  });
+  document.getElementById('btnNativeShare').addEventListener('click', async () => {
+    const title = document.getElementById('modalTitle').textContent || '스마트업무보드';
+    const text = document.getElementById('modalText').value;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text });
+        document.getElementById('copyModal').classList.remove('open');
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const area = document.getElementById('modalText');
+    area.focus(); area.select();
+    try { area.setSelectionRange(0, area.value.length); } catch (e) {}
+    try { document.execCommand('copy'); } catch (e) {}
+    showToast('이 기기에서는 복사됐어요! 카톡에 붙여 넣으세요.');
+  });
+  document.getElementById('btnDoCopy').addEventListener('click', () => {
+    const area = document.getElementById('modalText');
+    area.focus(); area.select();
+    try { area.setSelectionRange(0, area.value.length); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    showToast(ok ? '복사됐어요! 카톡에 바로 붙여 넣으세요.' : '전체 선택했어요! 길게 눌러 복사해 주세요.');
+  });
+
+  const KAKAO_JS_KEY = 'c18b44b545ae57a11be9792980be6fec';
+  function ensureKakaoInit() {
+    if (!window.Kakao) return false;
+    try {
+      if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
+      return window.Kakao.isInitialized();
+    } catch (e) {
+      return false;
+    }
+  }
+  function makeKakaoText(raw) {
+    const cleaned = (raw || '').trim();
+    if (cleaned.length <= 200) return cleaned || '스마트업무보드에서 배정을 확인해 주세요.';
+    const suffix = '\n…\n(전체 배정은 아래 버튼 확인)';
+    const maxBody = 200 - suffix.length;
+    let body = cleaned.slice(0, maxBody);
+    const lastNl = body.lastIndexOf('\n');
+    if (lastNl > maxBody * 0.6) body = body.slice(0, lastNl);
+    return body.trimEnd() + suffix;
+  }
+  function getShareBoardUrl() {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      return `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
+    }
+    return `https://pjm-2026-01.netlify.app/?team=${encodeURIComponent(teamId)}`;
+  }
+  document.getElementById('btnKakaoShare').addEventListener('click', () => {
+    const rawText = document.getElementById('modalText').value;
+    if (!ensureKakaoInit() || !window.Kakao.Share) {
+      const area = document.getElementById('modalText');
+      area.focus(); area.select();
+      try { area.setSelectionRange(0, area.value.length); } catch (e) {}
+      try { document.execCommand('copy'); } catch (e) {}
+      showToast('카카오 연결을 불러오지 못해 복사했어요. 카톡에 붙여 넣으세요.');
+      return;
+    }
+    try {
+      const shareUrl = getShareBoardUrl();
+      const kakaoText = makeKakaoText(rawText);
+      window.Kakao.Share.sendDefault({
+        objectType: 'text',
+        text: kakaoText,
+        link: {
+          mobileWebUrl: shareUrl,
+          webUrl: shareUrl,
+        },
+        buttonTitle: '스마트업무보드 열기',
+      });
+    } catch (e) {
+      const area = document.getElementById('modalText');
+      area.focus(); area.select();
+      try { area.setSelectionRange(0, area.value.length); } catch (e) {}
+      try { document.execCommand('copy'); } catch (e) {}
+      showToast('카카오 공유 실행에 실패해 복사했어요. 도메인 등록을 확인해 주세요.');
+    }
+  });
+
+  loadPin().then(() => {
+    if (sessionStorage.getItem('dispatch_auto_admin') === teamId) {
+      sessionStorage.removeItem('dispatch_auto_admin');
+      adminUnlocked = true;
+      switchTab('admin');
+      const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
+      openModal('✨ 전용 배정판 완성! 직원에게 이 링크를 보내세요', shareUrl);
+    }
+  });
+  connectStream();
+})();
+</script>
+</body>
+</html>
