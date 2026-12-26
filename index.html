@@ -81,7 +81,7 @@
   }
   .date-bar input[type="date"] {
     border: none; background: transparent; color: var(--text);
-    font-family: inherit; font-size: 14px; font-weight: 700;
+    font-family: inherit; font-size: 16px; font-weight: 700;
     padding: 6px 8px; outline: none;
   }
   .pill-btn {
@@ -312,7 +312,7 @@
   .welcome-block h2 { margin: 0; font-size: 15px; font-weight: 800; }
   .welcome-block input {
     min-height: 44px; border: 1px solid var(--border); background: var(--surface);
-    color: var(--text); border-radius: 10px; padding: 0 12px; font-size: 15px;
+    color: var(--text); border-radius: 10px; padding: 0 12px; font-size: 16px;
     font-family: inherit;
   }
   .recent-btn {
@@ -658,41 +658,55 @@
       const dates = Object.keys(keysObj).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k !== dateVal).sort();
       if (!dates.length) return null;
       const earlier = dates.filter(k => k < dateVal);
-      const picked = earlier.length ? earlier[earlier.length - 1] : dates[dates.length - 1];
-      const dr = await fetch(dbUrl(`/${picked}`));
-      const dData = await dr.json();
-      if (!dData || (typeof dData !== 'object')) return null;
-      const hasWorkers = Array.isArray(dData.workers) && dData.workers.length > 0;
-      const hasSites = Array.isArray(dData.sites) && dData.sites.length > 0;
-      if (!hasWorkers && !hasSites) return null;
-      return { date: picked, data: dData };
+      // Latest saved date first; skip date nodes that hold only acks (no sites/workers).
+      const ordered = earlier.length ? earlier.slice().reverse() : dates.slice().reverse();
+      for (const picked of ordered) {
+        const dr = await fetch(dbUrl(`/${picked}`));
+        const dData = await dr.json();
+        if (!dData || (typeof dData !== 'object')) continue;
+        const hasWorkers = Array.isArray(dData.workers) && dData.workers.length > 0;
+        const hasSites = Array.isArray(dData.sites) && dData.sites.length > 0;
+        if (!hasWorkers && !hasSites) continue;
+        return { date: picked, data: dData };
+      }
+      return null;
     } catch (e) {
       return null;
     }
   }
 
   let latestFetchToken = 0;
+  let lastFallbackKey = '';
   function applyRemote(data) {
-    if (!data) {
+    // A saved board always has sites or workers arrays. A date node with only `acks`
+    // (e.g. someone pressed 확인하기 on a fallback date) must not wipe the board.
+    const hasBoard = !!data && (Array.isArray(data.sites) || Array.isArray(data.workers));
+    if (!hasBoard) {
+      const savedAcks = (data && data.acks && typeof data.acks === 'object') ? JSON.parse(JSON.stringify(data.acks)) : {};
       const myToken = ++latestFetchToken;
       loadLatestFallback().then(found => {
         if (myToken !== latestFetchToken) return;
         if (found) {
           board.sites = Array.isArray(found.data.sites) ? JSON.parse(JSON.stringify(found.data.sites)) : JSON.parse(JSON.stringify(DEFAULT_SITES));
           board.workers = Array.isArray(found.data.workers) ? JSON.parse(JSON.stringify(found.data.workers)) : JSON.parse(JSON.stringify(DEFAULT_WORKERS));
-          board.acks = {};
+          board.acks = savedAcks;
           renderAll();
-          showToast(`${koDate(found.date)} 명단·현장을 불러왔어요.`);
+          const key = `${dateVal}|${found.date}`;
+          if (lastFallbackKey !== key) {
+            lastFallbackKey = key;
+            showToast(`${koDate(found.date)} 명단·현장을 불러왔어요.`);
+          }
         } else {
           board.sites = JSON.parse(JSON.stringify(DEFAULT_SITES));
           board.workers = JSON.parse(JSON.stringify(DEFAULT_WORKERS));
-          board.acks = {};
+          board.acks = savedAcks;
           renderAll();
         }
       });
       return;
     }
     latestFetchToken++;
+    lastFallbackKey = '';
     board.sites = Array.isArray(data.sites) ? data.sites : [];
     board.workers = Array.isArray(data.workers) ? data.workers : [];
     board.acks = (data.acks && typeof data.acks === 'object') ? data.acks : {};
@@ -956,7 +970,7 @@
 
   function buildWorkerText(w) {
     const idx = board.sites.findIndex(s => s.id === w.siteId);
-    if (idx < 0) return `[${koDate(dateVal)} 근무 안내]\n${w.name}님, 내일은 대기/휴무입니다.`;
+    if (idx < 0) return `[${koDate(dateVal)} 근무 안내]\n${w.name}님, ${koDate(dateVal)}에는 대기/휴무입니다.`;
     const s = board.sites[idx];
     return [
       `[${koDate(dateVal)} 배정 안내]`,
