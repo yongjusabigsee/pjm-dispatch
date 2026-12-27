@@ -368,6 +368,30 @@
   .ack-btn.big { width: 100%; min-height: 56px; font-size: 18px; font-weight: 800; border-radius: 14px; background: var(--accent); border-color: var(--accent); color: #fff; }
   .ack-btn.big.checked { background: var(--ok); border-color: var(--ok); color: #fff; }
   .my-pin-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+  /* ---- 권한 배지 / 비밀번호 관리 / 작업보고 ---- */
+  .role-badge { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .role-badge.owner { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .role-badge.sub { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .pin-section { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .pin-section h4 { margin: 0; font-size: 14px; font-weight: 800; }
+  .pin-status { margin: 0; font-size: 13px; color: var(--muted); }
+  .pin-status strong { color: var(--text); }
+  .modal .pin-section input { font-size: 16px; }
+  .pin-section .btn { align-self: flex-start; }
+  .report-btn.reported { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .report-btn.wide { width: 100%; justify-content: center; min-height: 46px; font-size: 15px; border-radius: 12px; }
+  .site-report-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .report-summary { font-size: 12px; color: var(--ok); font-weight: 700; }
+  .report-none { font-size: 12px; color: var(--muted); }
+  .report-field { display: flex; flex-direction: column; gap: 4px; }
+  .report-field label { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .report-field input, .report-field textarea { font-size: 16px; }
+  .modal .report-field textarea { min-height: 84px; }
+  .report-ref { background: var(--warn-soft); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  .report-ref strong { display: block; font-size: 12px; color: var(--warn); margin-bottom: 3px; }
+  .report-ref div { white-space: pre-wrap; }
+  .report-ref .report-ref-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -449,7 +473,9 @@
       <button type="button" data-tab="admin">관리자 배정 🔒</button>
     </div>
     <div class="spacer"></div>
-    <button type="button" class="btn primary" id="btnCopyAll">전체 카톡공지</button>
+    <span class="role-badge" id="roleBadge" style="display:none;"></span>
+    <button type="button" class="btn sm ghost" id="btnLockAdmin" style="display:none;">🔒 관리자 잠금</button>
+    <button type="button" class="btn primary" id="btnCopyAll" style="display:none;">전체 카톡공지</button>
   </div>
 
   <section class="summary" id="summary"></section>
@@ -471,7 +497,7 @@
     <div class="section-head">
       <h2>배정 장소 (현장 · 지점 · 부서)</h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn sm" id="btnChangePin">관리자 비번 변경</button>
+        <button type="button" class="btn sm" id="btnChangePin" style="display:none;">🔑 비밀번호 관리</button>
         <button type="button" class="btn sm primary" id="btnAddSite">+ 장소 추가</button>
       </div>
     </div>
@@ -528,6 +554,68 @@
   </div>
 </div>
 
+<!-- PIN Manage Modal (owner only) -->
+<div class="modal-bg" id="pinManageModal" role="dialog" aria-modal="true" aria-labelledby="pinManageTitle">
+  <div class="modal">
+    <h3 id="pinManageTitle">🔑 비밀번호 관리 <span style="font-size:12px;color:var(--muted);font-weight:700;">사장 전용</span></h3>
+    <div class="pin-section">
+      <h4>👑 사장 비밀번호</h4>
+      <p class="pin-status" id="ownerPinStatus"></p>
+      <input type="password" id="ownerNewPin" inputmode="numeric" autocomplete="new-password" placeholder="새 사장 비밀번호 (4자리 이상)">
+      <input type="password" id="ownerNewPin2" inputmode="numeric" autocomplete="new-password" placeholder="새 사장 비밀번호 한 번 더">
+      <button type="button" class="btn sm primary" id="btnSaveOwnerPin">사장 비밀번호 변경</button>
+    </div>
+    <div class="pin-section">
+      <h4>🧰 부관리자 비밀번호</h4>
+      <p class="pin-status" id="subPinStatus"></p>
+      <p class="modal-edit-hint">부관리자는 현장·직원 배정, 공지 전송, 작업보고 열람/작성을 할 수 있고 비밀번호 관리는 할 수 없어요.</p>
+      <input type="password" id="subNewPin" inputmode="numeric" autocomplete="new-password" placeholder="새 부관리자 비밀번호 (4자리 이상)">
+      <div class="modal-actions">
+        <button type="button" class="btn sm" id="btnClearSubPin">부관리자 해제 (권한 회수)</button>
+        <button type="button" class="btn sm primary" id="btnSaveSubPin">부관리자 비밀번호 설정/변경</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btnClosePinManage">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Work Report Modal -->
+<div class="modal-bg" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="modal">
+    <h3 id="reportTitle">📝 작업보고</h3>
+    <p class="modal-edit-hint" id="reportSubtitle"></p>
+    <div id="reportPrevBox" class="report-ref" style="display:none;"></div>
+    <div class="report-field">
+      <label for="reportAuthor">작성자 (반장님 이름)</label>
+      <input type="text" id="reportAuthor" placeholder="예: 홍길동 반장" autocomplete="off">
+    </div>
+    <div class="report-field">
+      <label for="reportDone">오늘 완료 내용</label>
+      <textarea id="reportDone" placeholder="예: 3층 배관 교체 완료, 자재 정리"></textarea>
+    </div>
+    <div class="report-field">
+      <label for="reportNext">내일 할 일 / 전달 사항</label>
+      <textarea id="reportNext" placeholder="예: 내일 오전 9시 자재 입고 후 시공 재개"></textarea>
+    </div>
+    <div class="report-field">
+      <label for="reportVehicle">투입 차량·장비</label>
+      <input type="text" id="reportVehicle" placeholder="예: 1톤 트럭, 포크레인 06W" autocomplete="off">
+    </div>
+    <div class="report-field">
+      <label for="reportMaterial">부족 / 필요 자재</label>
+      <input type="text" id="reportMaterial" placeholder="없으면 비워 두세요" autocomplete="off">
+    </div>
+    <p class="modal-edit-hint" id="reportMeta" style="display:none;"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btnReportClose">닫기</button>
+      <button type="button" class="btn" id="btnReportShare">복사/공유</button>
+      <button type="button" class="btn primary" id="btnReportSave">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- Help Modal (3-step guide) -->
 <div class="modal-bg" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="modal">
@@ -557,6 +645,7 @@
       </div>
     </div>
     <p class="help-note">💡 직원 링크는 한 번만 보내고 공지에 고정해 두면, 매일 같은 링크로 배정이 실시간으로 바뀝니다.</p>
+    <p class="help-note">📝 반장님은 장소 카드의 <strong>작업보고</strong> 버튼으로 오늘 완료 내용·내일 할 일·투입 차량·필요 자재를 남길 수 있어요.</p>
     <div style="display:flex;justify-content:flex-end;">
       <button type="button" class="btn primary" id="btnCloseHelp">확인</button>
     </div>
@@ -658,9 +747,8 @@
   ];
 
   let dateVal = tomorrowStr;
-  let adminUnlocked = false;
+  let adminRole = null; // 'owner'(사장) | 'sub'(부관리자) | null
   let currentTab = 'worker';
-  let pinMode = 'unlock';
   let saveTimer = null;
   let evtSource = null;
   let workerSearch = '';
@@ -671,13 +759,18 @@
   let adminFilter = 'all';
   let myWorkerNotFoundNotified = false;
   let boardLoaded = false;
+  let prevReports = {};
+  let reportSiteId = null;
+  let prevReportsToken = 0;
 
   let board = {
     pin: '1234',
     hasCustomPin: false,
+    subPin: '',
     sites: JSON.parse(JSON.stringify(DEFAULT_SITES)),
     workers: JSON.parse(JSON.stringify(DEFAULT_WORKERS)),
-    acks: {}
+    acks: {},
+    reports: {}
   };
 
   const livePill = document.getElementById('livePill');
@@ -708,8 +801,9 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       try {
+        // PATCH(부분 업데이트): reports 노드를 지우지 않고 sites/workers/acks만 저장
         const res = await fetch(dbUrl(`/${dateVal}`), {
-          method: 'PUT',
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             sites: board.sites,
@@ -727,19 +821,17 @@
     }, 220);
   }
 
-  async function pushPin(newPin) {
-    try {
-      await fetch(dbUrl('/meta/pin'), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newPin)
-      });
-      board.pin = newPin;
-      board.hasCustomPin = true;
-      showToast('관리자 비밀번호가 변경됐어요!');
-    } catch (e) {
-      showToast('비밀번호 저장에 실패했어요.');
-    }
+  async function putMetaValue(node, value) {
+    const res = await fetch(dbUrl(`/meta/${node}`), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(value)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  }
+  async function deleteMetaValue(node) {
+    const res = await fetch(dbUrl(`/meta/${node}`), { method: 'DELETE' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
   }
 
   async function toggleAck(workerId) {
@@ -768,13 +860,16 @@
     }
   }
 
-  async function loadPin() {
+  async function loadAuth() {
     try {
-      const r = await fetch(dbUrl('/meta/pin'));
-      const val = await r.json();
-      if (typeof val === 'string' && val.trim()) {
-        board.pin = val.trim();
-        board.hasCustomPin = true;
+      const r = await fetch(dbUrl('/meta'));
+      const meta = await r.json();
+      if (meta && typeof meta === 'object') {
+        if (typeof meta.pin === 'string' && meta.pin.trim()) {
+          board.pin = meta.pin.trim();
+          board.hasCustomPin = true;
+        }
+        board.subPin = (typeof meta.subPin === 'string' && meta.subPin.trim()) ? meta.subPin.trim() : '';
       }
     } catch (e) {}
   }
@@ -812,6 +907,8 @@
     const hasBoard = !!data && (Array.isArray(data.sites) || Array.isArray(data.workers));
     if (!hasBoard) {
       const savedAcks = (data && data.acks && typeof data.acks === 'object') ? JSON.parse(JSON.stringify(data.acks)) : {};
+      // 지난 날짜 데이터를 복사해 와도 reports는 절대 가져오지 않음 (이 날짜의 보고만 표시)
+      const savedReports = (data && data.reports && typeof data.reports === 'object') ? JSON.parse(JSON.stringify(data.reports)) : {};
       const myToken = ++latestFetchToken;
       loadLatestFallback().then(found => {
         if (myToken !== latestFetchToken) return;
@@ -819,6 +916,7 @@
           board.sites = Array.isArray(found.data.sites) ? JSON.parse(JSON.stringify(found.data.sites)) : JSON.parse(JSON.stringify(DEFAULT_SITES));
           board.workers = Array.isArray(found.data.workers) ? JSON.parse(JSON.stringify(found.data.workers)) : JSON.parse(JSON.stringify(DEFAULT_WORKERS));
           board.acks = savedAcks;
+          board.reports = savedReports;
           boardLoaded = true;
           renderAll();
           const key = `${dateVal}|${found.date}`;
@@ -830,6 +928,7 @@
           board.sites = JSON.parse(JSON.stringify(DEFAULT_SITES));
           board.workers = JSON.parse(JSON.stringify(DEFAULT_WORKERS));
           board.acks = savedAcks;
+          board.reports = savedReports;
           boardLoaded = true;
           renderAll();
         }
@@ -842,6 +941,7 @@
     board.sites = Array.isArray(data.sites) ? data.sites : [];
     board.workers = Array.isArray(data.workers) ? data.workers : [];
     board.acks = (data.acks && typeof data.acks === 'object') ? data.acks : {};
+    board.reports = (data.reports && typeof data.reports === 'object') ? data.reports : {};
     renderAll();
   }
 
@@ -850,6 +950,7 @@
     setLive(false, '연결 중...');
     boardLoaded = false;
     myWorkerNotFoundNotified = false;
+    loadPrevReports();
     // Initial fast fetch
     fetch(dbUrl(`/${dateVal}`))
       .then(r => r.json())
@@ -924,6 +1025,10 @@
         <div class="field-row"><label>위치/주소</label><input type="text" data-field="addr" value="${escapeHtml(s.addr)}" placeholder="예: 수원시 영통구"></div>
         <div class="field-row"><label>주요 업무</label><textarea data-field="task" placeholder="할 일">${escapeHtml(s.task)}</textarea></div>
         <div class="field-row"><label>공지/참고</label><input type="text" data-field="memo" value="${escapeHtml(s.memo)}" placeholder="준비물·안내사항"></div>
+        <div class="site-report-row">
+          ${reportBtnHtml(s.id)}
+          ${reportSummaryHtml(s.id)}
+        </div>
         <div class="chip-list">
           ${assigned.length
             ? assigned.map(w => `<span class="chip ${acks[w.id] ? 'done' : ''}">${acks[w.id] ? '✅ ' : ''}${escapeHtml(w.name)} <span class="role">${escapeHtml(w.role)}</span><button type="button" data-unassign="${w.id}">×</button></span>`).join('')
@@ -941,11 +1046,16 @@
       card.querySelector('[data-site-copy]').addEventListener('click', () => {
         openModal(`장소 ${idx + 1} 카톡 공지`, buildSiteText(s, idx));
       });
+      card.querySelectorAll('[data-report-site]').forEach(btn => {
+        btn.addEventListener('click', () => openReportModal(btn.dataset.reportSite));
+      });
       const delBtn = card.querySelector('[data-del-site]');
       if (delBtn) {
         delBtn.addEventListener('click', () => {
           board.sites = board.sites.filter(x => x.id !== s.id);
           board.workers.forEach(w => { if (w.siteId === s.id) w.siteId = ''; });
+          if (board.reports) delete board.reports[s.id];
+          fetch(dbUrl(`/${dateVal}/reports/${encodeURIComponent(s.id)}`), { method: 'DELETE' }).catch(() => {});
           pushBoard(); renderAll();
         });
       }
@@ -1162,7 +1272,7 @@
               <span class="site-badge" style="background:${COLORS[idx % COLORS.length]}">장소 ${idx + 1}</span>
               ${escapeHtml(s.name)}
             </h3>
-            <button type="button" class="btn sm primary" data-view-site-copy="${escapeHtml(s.id)}">카톡공지</button>
+            ${reportBtnHtml(s.id)}
           </div>
           <div class="view-line"><strong>출근</strong> ${escapeHtml(s.time || '-')} · ${escapeHtml(s.addr || '주소 미입력')}</div>
           <div class="view-line"><strong>업무</strong> ${escapeHtml(s.task || '-')}</div>
@@ -1229,11 +1339,8 @@
     wrap.querySelectorAll('[data-ack]').forEach(btn => {
       btn.addEventListener('click', () => toggleAck(btn.dataset.ack));
     });
-    wrap.querySelectorAll('[data-view-site-copy]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = board.sites.findIndex(x => x.id === btn.dataset.viewSiteCopy);
-        if (idx >= 0) openModal(`장소 ${idx + 1} 카톡 공지`, buildSiteText(board.sites[idx], idx));
-      });
+    wrap.querySelectorAll('[data-report-site]').forEach(btn => {
+      btn.addEventListener('click', () => openReportModal(btn.dataset.reportSite));
     });
     wrap.querySelectorAll('[data-pin]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1282,6 +1389,7 @@
         <button type="button" class="ack-btn big ${ackTime ? 'checked' : ''}" data-ack="${escapeHtml(myWorker.id)}">
           ${ackTime ? `✅ 확인됨 (${escapeHtml(ackTime)})` : '확인하기'}
         </button>
+        ${reportBtnHtml(myWorker.siteId, 'wide')}
       `;
     } else {
       body = `
@@ -1307,6 +1415,9 @@
     if (summaryEl) summaryEl.style.display = (workerShowAll || currentTab !== 'worker') ? '' : 'none';
     pinWrap.querySelectorAll('[data-ack]').forEach(btn => {
       btn.addEventListener('click', () => toggleAck(btn.dataset.ack));
+    });
+    pinWrap.querySelectorAll('[data-report-site]').forEach(btn => {
+      btn.addEventListener('click', () => openReportModal(btn.dataset.reportSite));
     });
     document.getElementById('btnShowAllWorkers').addEventListener('click', () => {
       workerShowAll = !workerShowAll;
@@ -1446,11 +1557,187 @@
     document.getElementById('copyModal').classList.add('open');
   }
 
+  // ---- 권한 배지 / 관리자 잠금 UI ----
+  function renderRoleUi() {
+    const badge = document.getElementById('roleBadge');
+    const lockBtn = document.getElementById('btnLockAdmin');
+    const copyBtn = document.getElementById('btnCopyAll');
+    const pinBtn = document.getElementById('btnChangePin');
+    if (badge) {
+      if (adminRole === 'owner') {
+        badge.style.display = ''; badge.textContent = '👑 사장 모드'; badge.className = 'role-badge owner';
+      } else if (adminRole === 'sub') {
+        badge.style.display = ''; badge.textContent = '🧰 부관리자 모드'; badge.className = 'role-badge sub';
+      } else {
+        badge.style.display = 'none'; badge.textContent = ''; badge.className = 'role-badge';
+      }
+    }
+    if (lockBtn) lockBtn.style.display = adminRole ? '' : 'none';
+    // 전체 카톡공지는 관리자 탭(권한 있을 때)에서만 노출
+    if (copyBtn) copyBtn.style.display = (currentTab === 'admin' && adminRole) ? '' : 'none';
+    // 비밀번호 관리는 사장 모드 전용
+    if (pinBtn) pinBtn.style.display = adminRole === 'owner' ? '' : 'none';
+  }
+
+  // ---- 현장별 반장님 일일 작업보고 (4칸) ----
+  const REPORT_AUTHOR_KEY = `dispatch_report_author_${teamId}`;
+  function shiftDateStr(str, delta) {
+    const [y, m, d] = str.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + delta);
+    return formatDate(dt);
+  }
+  function formatReportTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return formatDate(d) === formatDate(new Date()) ? `${hh}:${mm}` : `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+  }
+  function getReport(siteId) {
+    const r = board.reports && board.reports[siteId];
+    return (r && typeof r === 'object') ? r : null;
+  }
+  function reportBtnHtml(siteId, extraClass = '') {
+    const rep = getReport(siteId);
+    if (rep) {
+      const t = formatReportTime(rep.updatedAt);
+      const who = rep.author ? ` · ${escapeHtml(rep.author)}` : '';
+      return `<button type="button" class="btn sm report-btn reported ${extraClass}" data-report-site="${escapeHtml(siteId)}" title="작성자${who}${t ? ' · ' + t + ' 저장' : ''}">📝 작업보고 ✓${t ? ' ' + t : ''}</button>`;
+    }
+    return `<button type="button" class="btn sm report-btn ${extraClass}" data-report-site="${escapeHtml(siteId)}">📝 작업보고</button>`;
+  }
+  function reportSummaryHtml(siteId) {
+    const rep = getReport(siteId);
+    if (!rep) return `<span class="report-none">아직 보고 없음</span>`;
+    const t = formatReportTime(rep.updatedAt);
+    return `<span class="report-summary">✅ ${escapeHtml(rep.author || '작성자 미입력')}${t ? ' · ' + t + ' 저장' : ''}</span>`;
+  }
+  async function loadPrevReports() {
+    const my = ++prevReportsToken;
+    const prevDate = shiftDateStr(dateVal, -1);
+    prevReports = {};
+    try {
+      const r = await fetch(dbUrl(`/${prevDate}/reports`));
+      const d = await r.json();
+      if (my !== prevReportsToken) return;
+      if (d && typeof d === 'object') prevReports = d;
+    } catch (e) {
+      if (my === prevReportsToken) prevReports = {};
+    }
+    if (my !== prevReportsToken) return;
+    renderWorkerView();
+    renderSites();
+  }
+  function openReportModal(siteId) {
+    const idx = board.sites.findIndex(s => s.id === siteId);
+    if (idx < 0) return;
+    const site = board.sites[idx];
+    reportSiteId = siteId;
+    const rep = getReport(siteId) || {};
+    let author = rep.author || '';
+    if (!author) { try { author = localStorage.getItem(REPORT_AUTHOR_KEY) || ''; } catch (e) {} }
+    document.getElementById('reportTitle').textContent = `📝 장소 ${idx + 1} · ${site.name} 작업보고`;
+    document.getElementById('reportSubtitle').textContent = `${koDate(dateVal)} · 오늘 한 일과 내일 할 일을 남겨 주세요.`;
+    document.getElementById('reportAuthor').value = author;
+    document.getElementById('reportDone').value = rep.done || '';
+    document.getElementById('reportNext').value = rep.next || '';
+    document.getElementById('reportVehicle').value = rep.vehicle || '';
+    document.getElementById('reportMaterial').value = rep.material || '';
+    const prevBox = document.getElementById('reportPrevBox');
+    const prev = prevReports && prevReports[siteId];
+    if (prev && typeof prev === 'object' && String(prev.next || '').trim()) {
+      const prevDate = shiftDateStr(dateVal, -1);
+      prevBox.style.display = '';
+      prevBox.innerHTML = `<strong>📌 전날(${koDate(prevDate)}) 보고의 ‘내일 할 일’ (참고용)</strong><div>${escapeHtml(prev.next)}</div>${prev.author ? `<div class="report-ref-meta">— ${escapeHtml(prev.author)}</div>` : ''}`;
+    } else {
+      prevBox.style.display = 'none';
+      prevBox.innerHTML = '';
+    }
+    const meta = document.getElementById('reportMeta');
+    if (rep.updatedAt) {
+      meta.style.display = '';
+      meta.textContent = `마지막 저장: ${formatReportTime(rep.updatedAt)}${rep.author ? ' · ' + rep.author : ''}`;
+    } else {
+      meta.style.display = 'none';
+      meta.textContent = '';
+    }
+    document.getElementById('reportModal').classList.add('open');
+    setTimeout(() => {
+      const first = document.getElementById('reportAuthor').value ? 'reportDone' : 'reportAuthor';
+      document.getElementById(first).focus();
+    }, 80);
+  }
+  function closeReportModal() {
+    document.getElementById('reportModal').classList.remove('open');
+    reportSiteId = null;
+  }
+  function buildReportText(siteId) {
+    const idx = board.sites.findIndex(s => s.id === siteId);
+    const site = idx >= 0 ? board.sites[idx] : { name: '' };
+    const author = document.getElementById('reportAuthor').value.trim();
+    const done = document.getElementById('reportDone').value.trim();
+    const next = document.getElementById('reportNext').value.trim();
+    const vehicle = document.getElementById('reportVehicle').value.trim();
+    const material = document.getElementById('reportMaterial').value.trim();
+    return [
+      `[${koDate(dateVal)} 작업보고 · 장소${idx + 1} ${site.name}]`,
+      `작성자: ${author || '-'}`,
+      '',
+      '■ 오늘 완료 내용',
+      done || '-',
+      '',
+      '■ 내일 할 일 / 전달 사항',
+      next || '-',
+      '',
+      '■ 투입 차량·장비',
+      vehicle || '-',
+      '',
+      '■ 부족 / 필요 자재',
+      material || '-'
+    ].join('\n');
+  }
+  async function saveReport() {
+    if (!reportSiteId) return;
+    const siteId = reportSiteId;
+    const data = {
+      author: document.getElementById('reportAuthor').value.trim(),
+      done: document.getElementById('reportDone').value.trim(),
+      next: document.getElementById('reportNext').value.trim(),
+      vehicle: document.getElementById('reportVehicle').value.trim(),
+      material: document.getElementById('reportMaterial').value.trim(),
+      updatedAt: Date.now()
+    };
+    if (data.author) { try { localStorage.setItem(REPORT_AUTHOR_KEY, data.author); } catch (e) {} }
+    if (!board.reports || typeof board.reports !== 'object') board.reports = {};
+    const prev = board.reports[siteId] ? JSON.parse(JSON.stringify(board.reports[siteId])) : null;
+    board.reports[siteId] = data;
+    try {
+      // 별도 노드 /boards/{team}/{date}/reports/{siteId} 에만 PUT (sites/workers/acks 무손상)
+      const res = await fetch(dbUrl(`/${dateVal}/reports/${encodeURIComponent(siteId)}`), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      closeReportModal();
+      showToast('작업보고가 저장됐어요!');
+      renderAll();
+    } catch (e) {
+      if (prev) board.reports[siteId] = prev; else delete board.reports[siteId];
+      showToast('작업보고 저장에 실패했어요. 인터넷을 확인해 주세요.');
+    }
+  }
+
   function switchTab(tab) {
+    // 직원 보기로 전환(=관리자 탭 잠금)하면 관리자 권한 해제
+    if (tab === 'worker' && adminRole) adminRole = null;
     currentTab = tab;
     document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.getElementById('workerView').style.display = tab === 'worker' ? '' : 'none';
     document.getElementById('adminView').style.display = tab === 'admin' ? '' : 'none';
+    renderRoleUi();
     renderWorkerView();
   }
 
@@ -1461,6 +1748,7 @@
     renderAdminFilterChips();
     renderWorkers();
     renderWorkerView();
+    renderRoleUi();
   }
 
   // Events
@@ -1480,52 +1768,132 @@
     renderWorkers();
   });
 
-  document.querySelectorAll('.seg button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.tab === 'admin' && !adminUnlocked) {
-        pinMode = 'unlock';
-        document.getElementById('pinTitle').textContent = '관리자 비밀번호 입력';
-        document.getElementById('pinHint').innerHTML = board.hasCustomPin
-          ? '배정판 생성 시 설정한 <strong>관리자 비밀번호</strong>를 입력해 주세요.'
-          : '처음 기본 비밀번호는 <strong>1234</strong>예요.';
-        document.getElementById('pinInput').value = '';
-        document.getElementById('pinModal').classList.add('open');
-        setTimeout(() => document.getElementById('pinInput').focus(), 100);
-        return;
-      }
-      switchTab(btn.dataset.tab);
-    });
-  });
-
-  document.getElementById('btnChangePin').addEventListener('click', () => {
-    pinMode = 'change';
-    document.getElementById('pinTitle').textContent = '새 관리자 비밀번호 설정';
-    document.getElementById('pinHint').textContent = '4자리 이상 숫자나 문자로 정해 주세요.';
+  function openPinModal() {
+    document.getElementById('pinTitle').textContent = '관리자 비밀번호 입력';
+    document.getElementById('pinHint').innerHTML = board.hasCustomPin
+      ? '사장 비밀번호 또는 부관리자 비밀번호를 입력해 주세요.'
+      : '처음 기본 사장 비밀번호는 <strong>1234</strong>예요.';
     document.getElementById('pinInput').value = '';
     document.getElementById('pinModal').classList.add('open');
     setTimeout(() => document.getElementById('pinInput').focus(), 100);
+  }
+  document.querySelectorAll('.seg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      if (tab === 'admin' && !adminRole) { openPinModal(); return; }
+      switchTab(tab);
+    });
   });
 
   document.getElementById('btnCancelPin').addEventListener('click', () => {
     document.getElementById('pinModal').classList.remove('open');
   });
+  document.getElementById('pinInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btnSubmitPin').click();
+  });
   document.getElementById('btnSubmitPin').addEventListener('click', async () => {
     const val = document.getElementById('pinInput').value.trim();
-    if (pinMode === 'unlock') {
-      await loadPin();
-      if (val === board.pin) {
-        adminUnlocked = true;
-        document.getElementById('pinModal').classList.remove('open');
-        switchTab('admin');
-        showToast('관리자 모드로 전환됐어요!');
-      } else {
-        showToast('비밀번호가 맞지 않아요.');
-      }
-    } else {
-      if (val.length < 4) { showToast('4자리 이상으로 입력해 주세요.'); return; }
-      pushPin(val);
-      document.getElementById('pinModal').classList.remove('open');
+    if (!val) { showToast('비밀번호를 입력해 주세요.'); return; }
+    await loadAuth();
+    const ownerPin = board.pin || '1234';
+    let role = null;
+    if (val === ownerPin) role = 'owner';
+    else if (board.subPin && val === board.subPin) role = 'sub';
+    if (!role) { showToast('비밀번호가 맞지 않아요.'); return; }
+    adminRole = role;
+    document.getElementById('pinModal').classList.remove('open');
+    document.getElementById('pinInput').value = '';
+    switchTab('admin');
+    showToast(role === 'owner' ? '👑 사장 모드로 전환됐어요!' : '🧰 부관리자 모드로 전환됐어요!');
+  });
+
+  document.getElementById('btnLockAdmin').addEventListener('click', () => {
+    adminRole = null;
+    switchTab('worker');
+    showToast('관리자 잠금이 완료됐어요.');
+  });
+
+  // ---- 사장 전용 비밀번호 관리 ----
+  const pinManageModal = document.getElementById('pinManageModal');
+  function renderPinManageStatus() {
+    const os = document.getElementById('ownerPinStatus');
+    if (os) os.innerHTML = board.hasCustomPin ? '현재 <strong>변경됨</strong> (보안상 표시하지 않음)' : '현재 <strong>기본값 1234</strong> 사용 중';
+    const ss = document.getElementById('subPinStatus');
+    if (ss) ss.innerHTML = board.subPin ? '<strong>설정됨</strong> · 부관리자 기능 사용 가능' : '<strong>미설정</strong> · 부관리자 비활성';
+    const clr = document.getElementById('btnClearSubPin');
+    if (clr) clr.disabled = !board.subPin;
+  }
+  function openPinManage() {
+    if (adminRole !== 'owner') { showToast('사장 모드에서만 비밀번호를 관리할 수 있어요.'); return; }
+    ['ownerNewPin', 'ownerNewPin2', 'subNewPin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    renderPinManageStatus();
+    pinManageModal.classList.add('open');
+    setTimeout(() => document.getElementById('ownerNewPin').focus(), 100);
+  }
+  document.getElementById('btnChangePin').addEventListener('click', openPinManage);
+  document.getElementById('btnClosePinManage').addEventListener('click', () => pinManageModal.classList.remove('open'));
+  pinManageModal.addEventListener('click', (e) => { if (e.target === pinManageModal) pinManageModal.classList.remove('open'); });
+
+  document.getElementById('btnSaveOwnerPin').addEventListener('click', async () => {
+    if (adminRole !== 'owner') return;
+    const a = document.getElementById('ownerNewPin').value.trim();
+    const b = document.getElementById('ownerNewPin2').value.trim();
+    if (a.length < 4) { showToast('사장 비밀번호는 4자리 이상으로 정해 주세요.'); return; }
+    if (a !== b) { showToast('새 사장 비밀번호가 서로 달라요. 다시 확인해 주세요.'); return; }
+    if (board.subPin && a === board.subPin) { showToast('부관리자 비밀번호와 같게 정할 수 없어요.'); return; }
+    try {
+      await putMetaValue('pin', a);
+      board.pin = a; board.hasCustomPin = true;
+      document.getElementById('ownerNewPin').value = '';
+      document.getElementById('ownerNewPin2').value = '';
+      renderPinManageStatus();
+      showToast('사장 비밀번호가 변경됐어요!');
+    } catch (e) { showToast('사장 비밀번호 저장에 실패했어요.'); }
+  });
+  document.getElementById('btnSaveSubPin').addEventListener('click', async () => {
+    if (adminRole !== 'owner') return;
+    const v = document.getElementById('subNewPin').value.trim();
+    if (v.length < 4) { showToast('부관리자 비밀번호는 4자리 이상으로 정해 주세요.'); return; }
+    if (v === (board.pin || '1234')) { showToast('사장 비밀번호와 같게 정할 수 없어요.'); return; }
+    try {
+      await putMetaValue('subPin', v);
+      board.subPin = v;
+      document.getElementById('subNewPin').value = '';
+      renderPinManageStatus();
+      showToast('부관리자 비밀번호가 설정됐어요!');
+    } catch (e) { showToast('부관리자 비밀번호 저장에 실패했어요.'); }
+  });
+  document.getElementById('btnClearSubPin').addEventListener('click', async () => {
+    if (adminRole !== 'owner') return;
+    if (!board.subPin) { showToast('이미 부관리자 비밀번호가 없어요.'); return; }
+    try {
+      await deleteMetaValue('subPin');
+      board.subPin = '';
+      renderPinManageStatus();
+      showToast('부관리자 권한을 회수했어요.');
+    } catch (e) { showToast('부관리자 해제에 실패했어요.'); }
+  });
+
+  // ---- 작업보고 모달 버튼 ----
+  document.getElementById('btnReportClose').addEventListener('click', closeReportModal);
+  document.getElementById('reportModal').addEventListener('click', (e) => { if (e.target.id === 'reportModal') closeReportModal(); });
+  document.getElementById('btnReportSave').addEventListener('click', saveReport);
+  document.getElementById('btnReportShare').addEventListener('click', async () => {
+    if (!reportSiteId) return;
+    const text = buildReportText(reportSiteId);
+    if (navigator.share) {
+      try { await navigator.share({ title: '작업보고', text }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
     }
+    let ok = await copyPlainText(text, null);
+    if (!ok) {
+      const tmp = document.createElement('textarea');
+      tmp.value = text; tmp.style.cssText = 'position:fixed;left:-9999px;top:0;font-size:16px;';
+      document.body.appendChild(tmp); tmp.focus(); tmp.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      tmp.remove();
+    }
+    showToast(ok ? '작업보고 내용을 복사했어요! 카톡에 붙여 넣으세요.' : '복사에 실패했어요. 내용을 길게 눌러 선택해 주세요.');
   });
 
   document.getElementById('btnShareLink').addEventListener('click', () => {
@@ -1675,10 +2043,11 @@
     }
   });
 
-  loadPin().then(() => {
+  loadAuth().then(() => {
     if (sessionStorage.getItem('dispatch_auto_admin') === teamId) {
       sessionStorage.removeItem('dispatch_auto_admin');
-      adminUnlocked = true;
+      adminRole = 'owner';
+      renderRoleUi();
       switchTab('admin');
       const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
       openModal('✨ 전용 배정판 완성! 직원에게 이 링크를 보내세요', shareUrl, '이 링크를 직원 단톡방 상단 공지에 고정해 두세요.');
