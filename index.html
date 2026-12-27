@@ -379,6 +379,10 @@
   .pin-status strong { color: var(--text); }
   .modal .pin-section input { font-size: 16px; }
   .pin-section .btn { align-self: flex-start; }
+  .pin-error { display: none; margin: 0; font-size: 14px; font-weight: 800; color: var(--danger); line-height: 1.4; }
+  .pin-error.show { display: block; }
+  .pin-show-toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; user-select: none; }
+  .modal .pin-show-toggle input[type="checkbox"] { width: auto; min-width: 0; margin: 0; padding: 0; border: none; background: transparent; accent-color: var(--accent); }
   .report-btn.reported { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
   .report-btn.wide { width: 100%; justify-content: center; min-height: 46px; font-size: 15px; border-radius: 12px; }
   .site-report-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -546,7 +550,9 @@
   <div class="modal">
     <h3 id="pinTitle">관리자 비밀번호 입력</h3>
     <p id="pinHint" style="margin:0;font-size:13px;color:var(--muted);">처음 기본 비밀번호는 <strong>1234</strong>예요.</p>
-    <input type="password" id="pinInput" inputmode="numeric" placeholder="비밀번호 입력">
+    <input type="password" id="pinInput" name="dispatch_pin_entry" inputmode="numeric" autocomplete="new-password" placeholder="비밀번호 입력">
+    <p id="pinError" class="pin-error" role="alert" aria-live="assertive"></p>
+    <label class="pin-show-toggle"><input type="checkbox" id="pinShowToggle"><span>번호 보기</span></label>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button type="button" class="btn" id="btnCancelPin">취소</button>
       <button type="button" class="btn primary" id="btnSubmitPin">확인</button>
@@ -863,6 +869,7 @@
   async function loadAuth() {
     try {
       const r = await fetch(dbUrl('/meta'));
+      if (!r.ok) return false;
       const meta = await r.json();
       if (meta && typeof meta === 'object') {
         if (typeof meta.pin === 'string' && meta.pin.trim()) {
@@ -871,7 +878,10 @@
         }
         board.subPin = (typeof meta.subPin === 'string' && meta.subPin.trim()) ? meta.subPin.trim() : '';
       }
-    } catch (e) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   async function loadLatestFallback() {
@@ -1768,14 +1778,28 @@
     renderWorkers();
   });
 
+  function setPinError(msg) {
+    const el = document.getElementById('pinError');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('show', !!msg);
+  }
   function openPinModal() {
+    const pinInputEl = document.getElementById('pinInput');
+    const pinShowToggle = document.getElementById('pinShowToggle');
+    const submitBtn = document.getElementById('btnSubmitPin');
     document.getElementById('pinTitle').textContent = '관리자 비밀번호 입력';
     document.getElementById('pinHint').innerHTML = board.hasCustomPin
       ? '사장 비밀번호 또는 부관리자 비밀번호를 입력해 주세요.'
       : '처음 기본 사장 비밀번호는 <strong>1234</strong>예요.';
-    document.getElementById('pinInput').value = '';
+    pinInputEl.value = '';
+    pinInputEl.type = 'password';
+    if (pinShowToggle) pinShowToggle.checked = false;
+    setPinError('');
+    submitBtn.disabled = false;
+    submitBtn.textContent = '확인';
     document.getElementById('pinModal').classList.add('open');
-    setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    setTimeout(() => pinInputEl.focus(), 100);
   }
   document.querySelectorAll('.seg button').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1791,20 +1815,35 @@
   document.getElementById('pinInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('btnSubmitPin').click();
   });
+  document.getElementById('pinInput').addEventListener('input', () => setPinError(''));
+  document.getElementById('pinShowToggle').addEventListener('change', (e) => {
+    document.getElementById('pinInput').type = e.target.checked ? 'text' : 'password';
+  });
   document.getElementById('btnSubmitPin').addEventListener('click', async () => {
-    const val = document.getElementById('pinInput').value.trim();
-    if (!val) { showToast('비밀번호를 입력해 주세요.'); return; }
-    await loadAuth();
-    const ownerPin = board.pin || '1234';
-    let role = null;
-    if (val === ownerPin) role = 'owner';
-    else if (board.subPin && val === board.subPin) role = 'sub';
-    if (!role) { showToast('비밀번호가 맞지 않아요.'); return; }
-    adminRole = role;
-    document.getElementById('pinModal').classList.remove('open');
-    document.getElementById('pinInput').value = '';
-    switchTab('admin');
-    showToast(role === 'owner' ? '👑 사장 모드로 전환됐어요!' : '🧰 부관리자 모드로 전환됐어요!');
+    const submitBtn = document.getElementById('btnSubmitPin');
+    if (submitBtn.disabled) return;
+    submitBtn.textContent = '확인 중...';
+    submitBtn.disabled = true;
+    try {
+      const val = document.getElementById('pinInput').value.trim();
+      if (!val) { setPinError('비밀번호를 입력해 주세요.'); return; }
+      const authOk = await loadAuth();
+      if (!authOk) { setPinError('서버 확인에 실패했어요. 잠시 후 다시 눌러 주세요.'); return; }
+      const ownerPin = board.pin || '1234';
+      let role = null;
+      if (val === ownerPin) role = 'owner';
+      else if (board.subPin && val === board.subPin) role = 'sub';
+      if (!role) { setPinError('비밀번호가 맞지 않아요. 다시 확인해 주세요.'); return; }
+      adminRole = role;
+      document.getElementById('pinModal').classList.remove('open');
+      document.getElementById('pinInput').value = '';
+      setPinError('');
+      switchTab('admin');
+      showToast(role === 'owner' ? '👑 사장 모드로 전환됐어요!' : '🧰 부관리자 모드로 전환됐어요!');
+    } finally {
+      submitBtn.textContent = '확인';
+      submitBtn.disabled = false;
+    }
   });
 
   document.getElementById('btnLockAdmin').addEventListener('click', () => {
