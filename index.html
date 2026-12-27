@@ -999,10 +999,11 @@
           const msg = JSON.parse(ev.data);
           if (!msg) return;
           setLive(true, '실시간 연결됨');
-          if (msg.path === '/') {
+          if (ev.type === 'put' && msg.path === '/') {
             applyRemote(msg.data);
           } else {
-            // Re-fetch lightweight snapshot for partial path updates (e.g. /acks/w1)
+            // Re-fetch full snapshot for ANY `patch` event (which only carries changed keys)
+            // or partial path update (e.g. /acks/w1), so unchanged sites/saved are never wiped.
             fetch(dbUrl(`/${dateVal}`))
               .then(r => r.json())
               .then(applyRemote)
