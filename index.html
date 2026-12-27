@@ -795,6 +795,8 @@
   let adminRole = null; // 'owner'(관리자) | 'sub'(부관리자) | null
   let currentTab = 'worker';
   let saveTimer = null;
+  let lastLocalEditAt = 0;
+  let lastPushAt = 0;
   let evtSource = null;
   let workerSearch = '';
   let workerSiteFilter = 'all';
@@ -843,8 +845,11 @@
   }
 
   async function pushBoard() {
+    lastLocalEditAt = Date.now();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
+      saveTimer = null;
+      lastPushAt = Date.now();
       try {
         // PATCH(부분 업데이트): reports 노드를 지우지 않고 saved/sites/workers/acks만 저장
         // saved:true — Firebase가 빈 배열(workers:[] / sites:[])을 지워 버려도 "저장된 보드"임을 남겨
@@ -866,7 +871,7 @@
         setLive(false, '저장 오류');
         showToast('실시간 저장에 실패했어요. 인터넷을 확인해 주세요.');
       }
-    }, 220);
+    }, 600);
   }
 
   async function putMetaValue(node, value) {
@@ -954,6 +959,10 @@
   let latestFetchToken = 0;
   let lastFallbackKey = '';
   function applyRemote(data) {
+    // Ignore stale SSE echoes while the user is actively typing or just saved (prevents Korean IME drops)
+    if (boardLoaded && (saveTimer !== null || (Date.now() - lastLocalEditAt < 1800) || (Date.now() - lastPushAt < 1800))) {
+      return;
+    }
     // A saved board carries saved:true. Firebase drops empty arrays (workers:[] / sites:[]),
     // so saved:true is what keeps a 0명 / 0곳 board from being refilled with example data.
     // A date node with only `acks` (e.g. someone pressed 확인하기 on a fallback date) must not wipe the board.
@@ -1102,8 +1111,12 @@
       card.querySelectorAll('[data-field]').forEach(el => {
         el.addEventListener('input', () => {
           s[el.dataset.field] = el.value;
+          lastLocalEditAt = Date.now();
           pushBoard();
           renderWorkerView();
+          if (el.dataset.field === 'name') {
+            renderAddWorkerSites();
+          }
         });
       });
       card.querySelector('[data-site-copy]').addEventListener('click', () => {
