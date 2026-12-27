@@ -379,8 +379,8 @@
         <button type="button" class="btn sm" id="btnHelpWelcome">자세히 보기</button>
       </div>
       <ol>
-        <li><strong>처음 1번 세팅</strong> — 카톡에 전 직원 공지방 1개만 만들고, <strong>직원 링크 복사</strong>로 방 상단 공지에 고정</li>
-        <li><strong>관리자 (1분 컷)</strong> — 현장·직원 배정 후 <strong>카카오톡 보내기</strong>로 그 공지방 1곳에만 전송</li>
+        <li><strong>처음 1번 세팅</strong> — 카톡에 전 직원 단톡방 1개만 만들고, <strong>직원 링크 복사</strong>로 방 상단 공지에 고정</li>
+        <li><strong>관리자 (1분 컷)</strong> — 현장·직원 배정 후 <strong>카카오톡 보내기</strong>로 그 단톡방 1곳에만 전송</li>
         <li><strong>직원 (3초 컷)</strong> — 링크 열고 처음 한 번 <strong>내 이름 선택</strong> → 다음 날부터 열자마자 내 배정만 크게!</li>
       </ol>
     </div>
@@ -523,20 +523,20 @@
 <div class="modal-bg" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="modal">
     <h3 id="helpTitle">📋 스마트업무보드 3단계 사용법</h3>
-    <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">카톡 공지방 <strong>1개</strong>만 있으면 됩니다. 아래 3단계면 끝!</p>
+    <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">카톡 단톡방 <strong>1개</strong>만 있으면 됩니다. 아래 3단계면 끝!</p>
     <div class="help-steps">
       <div class="help-step">
         <span class="num">1</span>
         <div>
-          <h4>처음 1번 세팅 — 공지방 1개 만들기</h4>
-          <p>카톡에 <strong>전 직원 공지방 1개</strong>만 만들고, <strong>직원 링크 복사</strong>로 링크를 복사해 그 방 상단 공지에 고정해 두세요.</p>
+          <h4>처음 1번 세팅 — 단톡방 1개 만들기</h4>
+          <p>카톡에 <strong>전 직원 단톡방 1개</strong>만 만들고, <strong>직원 링크 복사</strong>로 링크를 복사해 그 방 상단 공지에 고정해 두세요.</p>
         </div>
       </div>
       <div class="help-step">
         <span class="num">2</span>
         <div>
           <h4>관리자 — 매일 1분 컷</h4>
-          <p><strong>관리자 배정 🔒</strong>에서 현장·직원을 배정한 뒤 <strong>카카오톡 보내기</strong>로 그 공지방 1곳에만 전송하세요. <strong>미확인자만</strong> 보고 안 누른 사람만 챙기면 끝!</p>
+          <p><strong>관리자 배정 🔒</strong>에서 현장·직원을 배정한 뒤 <strong>카카오톡 보내기</strong>로 그 단톡방 1곳에만 전송하세요. <strong>미확인자만</strong> 보고 안 누른 사람만 챙기면 끝!</p>
         </div>
       </div>
       <div class="help-step">
@@ -1470,7 +1470,7 @@
 
   document.getElementById('btnShareLink').addEventListener('click', () => {
     const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
-    openModal('직원 공유 링크 (복사해서 단톡방에 보내세요)', shareUrl, '이 링크를 직원 공지방 상단 공지에 고정해 두세요.');
+    openModal('직원 공유 링크 (복사해서 단톡방에 보내세요)', shareUrl, '이 링크를 직원 단톡방 상단 공지에 고정해 두세요.');
   });
   document.getElementById('btnChangeTeam').addEventListener('click', () => {
     location.href = location.pathname;
@@ -1601,7 +1601,7 @@
       adminUnlocked = true;
       switchTab('admin');
       const shareUrl = `${location.origin}${location.pathname}?team=${encodeURIComponent(teamId)}`;
-      openModal('✨ 전용 배정판 완성! 직원에게 이 링크를 보내세요', shareUrl, '이 링크를 직원 공지방 상단 공지에 고정해 두세요.');
+      openModal('✨ 전용 배정판 완성! 직원에게 이 링크를 보내세요', shareUrl, '이 링크를 직원 단톡방 상단 공지에 고정해 두세요.');
     }
   });
   connectStream();
