@@ -204,17 +204,25 @@
   }
   .empty-hint { font-size: 12px; color: var(--muted); padding: 4px 0; }
 
-  .worker-list { display: flex; flex-direction: column; gap: 8px; }
+  .worker-list { display: flex; flex-direction: column; gap: 10px; }
   .worker-row {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px 12px;
-    display: grid; grid-template-columns: minmax(110px, 1.1fr) minmax(115px, 1fr) minmax(130px, 1.4fr) auto;
-    gap: 8px; align-items: center;
+    border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 9px;
   }
-  @media (max-width: 640px) {
-    .worker-row { grid-template-columns: 1fr 1fr; }
-    .worker-row .note-in { grid-column: 1 / -1; }
-    .worker-row .row-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; }
+  .worker-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .worker-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .worker-fields {
+    display: grid;
+    grid-template-columns: minmax(90px, 0.85fr) minmax(130px, 1.05fr) minmax(130px, 1.15fr) minmax(140px, 1.35fr);
+    gap: 8px;
+  }
+  @media (max-width: 720px) {
+    .worker-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .worker-fields .note-in { grid-column: 1 / -1; }
   }
   .worker-row input, .worker-row select {
     width: 100%; min-width: 0; min-height: 40px;
@@ -222,28 +230,35 @@
     color: var(--text); font-family: inherit; font-size: 16px;
     border-radius: 9px; padding: 0 10px;
   }
-  .worker-name { font-size: 15px; font-weight: 800; }
+  .worker-name { font-size: 16px; font-weight: 800; }
+  .role-pill {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    padding: 2px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
   .worker-meta { font-size: 12px; color: var(--muted); }
   .ack-badge {
     display: inline-block; font-size: 11px; font-weight: 700;
-    padding: 2px 7px; border-radius: 999px; margin-left: 5px;
+    padding: 2px 7px; border-radius: 999px;
     background: var(--ok-soft); color: var(--ok);
   }
 
   .add-box {
     background: var(--surface); border: 1px dashed var(--border);
     border-radius: 12px; padding: 12px; margin-top: 10px;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.15fr) auto; gap: 8px;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 720px) {
     .add-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .add-box #newPhone { grid-column: 1 / -1; }
-    .add-box .add-submit { grid-column: 1 / -1; }
+    .add-box #newPhone, .add-box #newSite, .add-box .add-submit { grid-column: 1 / -1; }
   }
-  .add-box input {
+  .add-box input, .add-box select {
     width: 100%; min-width: 0;
     min-height: 42px; border: 1px solid var(--border); background: var(--surface-2);
     color: var(--text); font-family: inherit; border-radius: 9px; padding: 0 10px; font-size: 16px;
+  }
+  .add-no-site-hint {
+    margin: 8px 2px 0; font-size: 12px; color: var(--warn); font-weight: 600;
   }
 
   .view-card {
@@ -521,8 +536,10 @@
       <input type="text" id="newName" placeholder="직원 이름 (예: 홍길동)" required>
       <input type="text" id="newRole" placeholder="직책/역할 (예: 반장, 계장)">
       <input type="text" id="newPhone" placeholder="연락처 (선택)">
+      <select id="newSite" aria-label="배정 장소"></select>
       <button type="submit" class="btn primary add-submit">+ 직원 추가</button>
     </form>
+    <p id="addWorkerNoSiteHint" class="add-no-site-hint" style="display:none;">💡 배정 장소가 없어요. 먼저 위에서 [+ 장소 추가]로 현장을 만들어 주세요.</p>
     <div style="margin-top:20px;display:flex;justify-content:center;">
       <button type="button" class="btn ghost" id="btnLockAdminBottom" style="width:100%;max-width:360px;padding:12px 16px;font-weight:600;">← 직원 화면으로 나가기 (잠금)</button>
     </div>
@@ -1202,7 +1219,28 @@
     renderWorkers();
   }
 
+  function renderAddWorkerSites() {
+    const sel = document.getElementById('newSite');
+    const hint = document.getElementById('addWorkerNoSiteHint');
+    if (hint) hint.style.display = board.sites.length === 0 ? '' : 'none';
+    if (!sel) return;
+    const prev = sel.value;
+    const opts = [
+      ...board.sites.map((s, idx) => `<option value="${s.id}">장소${idx + 1} · ${escapeHtml(s.name)}</option>`),
+      `<option value="">대기 / 휴무</option>`
+    ];
+    sel.innerHTML = opts.join('');
+    if (prev && (prev === '' || board.sites.some(s => s.id === prev))) {
+      sel.value = prev;
+    } else if (board.sites.length > 0) {
+      sel.value = board.sites[0].id;
+    } else {
+      sel.value = '';
+    }
+  }
+
   function renderWorkers() {
+    renderAddWorkerSites();
     const list = document.getElementById('workerList');
     if (!list) return;
     if (document.activeElement && list.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {
@@ -1220,18 +1258,36 @@
         ...board.sites.map((s, idx) => `<option value="${s.id}" ${w.siteId === s.id ? 'selected' : ''}>장소${idx + 1} · ${escapeHtml(s.name)}</option>`)
       ].join('');
       const ackTime = acks[w.id];
+      const roleLabel = (w.role || '').trim() || '직원';
       row.innerHTML = `
-        <div>
-          <div class="worker-name">${escapeHtml(w.name)}${ackTime ? `<span class="ack-badge">확인 ${ackTime}</span>` : ''}</div>
-          <div class="worker-meta">${escapeHtml(w.role || '직원')}${w.phone ? ' · ' + escapeHtml(w.phone) : ''}</div>
+        <div class="worker-head">
+          <div class="worker-title">
+            <span class="worker-name">${escapeHtml(w.name)}</span>
+            <span class="role-pill" data-role-pill>${escapeHtml(roleLabel)}</span>
+            ${ackTime ? `<span class="ack-badge">확인 ${ackTime}</span>` : ''}
+          </div>
+          <div class="row-actions" style="display:flex;gap:4px;">
+            <button type="button" class="btn sm" data-dm="${w.id}">개별카톡</button>
+            <button type="button" class="btn sm ghost" data-del-w="${w.id}" style="color:var(--danger)">삭제</button>
+          </div>
         </div>
-        <select aria-label="${escapeHtml(w.name)} 배정">${opts}</select>
-        <input class="note-in" type="text" value="${escapeHtml(w.note)}" placeholder="개별 업무">
-        <div class="row-actions" style="display:flex;gap:4px;">
-          <button type="button" class="btn sm" data-dm="${w.id}">개별카톡</button>
-          <button type="button" class="btn sm ghost" data-del-w="${w.id}" style="color:var(--danger)">삭제</button>
+        <div class="worker-fields">
+          <input class="role-in" type="text" value="${escapeHtml(w.role || '')}" placeholder="직책 (예: 반장)" aria-label="${escapeHtml(w.name)} 직책">
+          <input class="phone-in" type="text" value="${escapeHtml(w.phone || '')}" placeholder="연락처 (선택)" aria-label="${escapeHtml(w.name)} 연락처">
+          <select aria-label="${escapeHtml(w.name)} 배정">${opts}</select>
+          <input class="note-in" type="text" value="${escapeHtml(w.note || '')}" placeholder="오늘 할 일 (선택)" aria-label="${escapeHtml(w.name)} 오늘 할 일">
         </div>
       `;
+      row.querySelector('.role-in').addEventListener('input', (e) => {
+        w.role = e.target.value;
+        const pill = row.querySelector('[data-role-pill]');
+        if (pill) pill.textContent = w.role.trim() || '직원';
+        pushBoard(); renderSites(); renderWorkerView();
+      });
+      row.querySelector('.phone-in').addEventListener('input', (e) => {
+        w.phone = e.target.value;
+        pushBoard();
+      });
       row.querySelector('select').addEventListener('change', (e) => {
         w.siteId = e.target.value;
         pushBoard(); renderSummary(); renderSites(); renderWorkerView(); renderAdminFilterChips(); renderWorkers();
@@ -2005,7 +2061,9 @@
     if (!name) return;
     const role = document.getElementById('newRole').value.trim();
     const phone = document.getElementById('newPhone').value.trim();
-    board.workers.push({ id: 'w' + Date.now(), name, role, phone, siteId: board.sites[0] ? board.sites[0].id : '', note: '' });
+    const siteSel = document.getElementById('newSite');
+    const siteId = siteSel ? siteSel.value : (board.sites[0] ? board.sites[0].id : '');
+    board.workers.push({ id: 'w' + Date.now(), name, role, phone, siteId, note: '' });
     adminSearch = ''; adminFilter = 'all';
     const adminSearchEl = document.getElementById('adminSearch');
     if (adminSearchEl) adminSearchEl.value = '';
