@@ -563,13 +563,13 @@
 <!-- PIN Manage Modal (owner only) -->
 <div class="modal-bg" id="pinManageModal" role="dialog" aria-modal="true" aria-labelledby="pinManageTitle">
   <div class="modal">
-    <h3 id="pinManageTitle">🔑 비밀번호 관리 <span style="font-size:12px;color:var(--muted);font-weight:700;">사장 전용</span></h3>
+    <h3 id="pinManageTitle">🔑 비밀번호 관리 <span style="font-size:12px;color:var(--muted);font-weight:700;">관리자 전용</span></h3>
     <div class="pin-section">
-      <h4>👑 사장 비밀번호</h4>
+      <h4>👑 관리자 비밀번호</h4>
       <p class="pin-status" id="ownerPinStatus"></p>
-      <input type="password" id="ownerNewPin" inputmode="numeric" autocomplete="new-password" placeholder="새 사장 비밀번호 (4자리 이상)">
-      <input type="password" id="ownerNewPin2" inputmode="numeric" autocomplete="new-password" placeholder="새 사장 비밀번호 한 번 더">
-      <button type="button" class="btn sm primary" id="btnSaveOwnerPin">사장 비밀번호 변경</button>
+      <input type="password" id="ownerNewPin" inputmode="numeric" autocomplete="new-password" placeholder="새 관리자 비밀번호 (4자리 이상)">
+      <input type="password" id="ownerNewPin2" inputmode="numeric" autocomplete="new-password" placeholder="새 관리자 비밀번호 한 번 더">
+      <button type="button" class="btn sm primary" id="btnSaveOwnerPin">관리자 비밀번호 변경</button>
     </div>
     <div class="pin-section">
       <h4>🧰 부관리자 비밀번호</h4>
@@ -622,6 +622,18 @@
   </div>
 </div>
 
+<!-- Reset Demo Confirm Modal -->
+<div class="modal-bg" id="resetDemoModal" role="dialog" aria-modal="true" aria-labelledby="resetDemoTitle">
+  <div class="modal">
+    <h3 id="resetDemoTitle">예시 데이터로 덮어쓸까요?</h3>
+    <p class="modal-edit-hint">지금 등록된 장소·직원 배정과 확인 표시가 예시 데이터(장소 2곳 · 직원 4명)로 바뀌어요.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btnResetDemoCancel">취소</button>
+      <button type="button" class="btn primary" id="btnResetDemoConfirm">초기화</button>
+    </div>
+  </div>
+</div>
+
 <!-- Help Modal (usage guide) -->
 <div class="modal-bg" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="modal">
@@ -653,7 +665,7 @@
         <span class="num">4</span>
         <div>
           <h4>부관리자 권한 나누기 (선택)</h4>
-          <p>사장 비밀번호로 <strong>관리자 배정 🔒</strong>에 들어간 뒤, 오른쪽 위 <strong>🔑 비밀번호 관리</strong>에서 부관리자 비밀번호를 설정하거나 회수할 수 있어요.</p>
+          <p>관리자 비밀번호로 <strong>관리자 배정 🔒</strong>에 들어간 뒤, 오른쪽 위 <strong>🔑 비밀번호 관리</strong>에서 부관리자 비밀번호를 설정하거나 회수할 수 있어요.</p>
         </div>
       </div>
     </div>
@@ -760,7 +772,7 @@
   ];
 
   let dateVal = tomorrowStr;
-  let adminRole = null; // 'owner'(사장) | 'sub'(부관리자) | null
+  let adminRole = null; // 'owner'(관리자) | 'sub'(부관리자) | null
   let currentTab = 'worker';
   let saveTimer = null;
   let evtSource = null;
@@ -814,11 +826,14 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       try {
-        // PATCH(부분 업데이트): reports 노드를 지우지 않고 sites/workers/acks만 저장
+        // PATCH(부분 업데이트): reports 노드를 지우지 않고 saved/sites/workers/acks만 저장
+        // saved:true — Firebase가 빈 배열(workers:[] / sites:[])을 지워 버려도 "저장된 보드"임을 남겨
+        // 직원 0명 / 현장 0곳이 예시 데이터로 되살아나지 않게 한다.
         const res = await fetch(dbUrl(`/${dateVal}`), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            saved: true,
             sites: board.sites,
             workers: board.workers,
             acks: board.acks || {},
@@ -899,15 +914,15 @@
       const dates = Object.keys(keysObj).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k !== dateVal).sort();
       if (!dates.length) return null;
       const earlier = dates.filter(k => k < dateVal);
-      // Latest saved date first; skip date nodes that hold only acks (no sites/workers).
+      // Latest saved date first; skip date nodes that hold only acks (no saved flag, no sites/workers).
       const ordered = earlier.length ? earlier.slice().reverse() : dates.slice().reverse();
       for (const picked of ordered) {
         const dr = await fetch(dbUrl(`/${picked}`));
         const dData = await dr.json();
         if (!dData || (typeof dData !== 'object')) continue;
-        const hasWorkers = Array.isArray(dData.workers) && dData.workers.length > 0;
-        const hasSites = Array.isArray(dData.sites) && dData.sites.length > 0;
-        if (!hasWorkers && !hasSites) continue;
+        // saved:true 가 있으면 직원·현장이 0개여도 저장된 보드로 인정 (빈 배열은 Firebase가 지워 버림)
+        const hasBoard = dData.saved === true || Array.isArray(dData.sites) || Array.isArray(dData.workers);
+        if (!hasBoard) continue;
         return { date: picked, data: dData };
       }
       return null;
@@ -919,9 +934,10 @@
   let latestFetchToken = 0;
   let lastFallbackKey = '';
   function applyRemote(data) {
-    // A saved board always has sites or workers arrays. A date node with only `acks`
-    // (e.g. someone pressed 확인하기 on a fallback date) must not wipe the board.
-    const hasBoard = !!data && (Array.isArray(data.sites) || Array.isArray(data.workers));
+    // A saved board carries saved:true. Firebase drops empty arrays (workers:[] / sites:[]),
+    // so saved:true is what keeps a 0명 / 0곳 board from being refilled with example data.
+    // A date node with only `acks` (e.g. someone pressed 확인하기 on a fallback date) must not wipe the board.
+    const hasBoard = !!data && (data.saved === true || Array.isArray(data.sites) || Array.isArray(data.workers));
     if (!hasBoard) {
       const savedAcks = (data && data.acks && typeof data.acks === 'object') ? JSON.parse(JSON.stringify(data.acks)) : {};
       // 지난 날짜 데이터를 복사해 와도 reports는 절대 가져오지 않음 (이 날짜의 보고만 표시)
@@ -930,8 +946,9 @@
       loadLatestFallback().then(found => {
         if (myToken !== latestFetchToken) return;
         if (found) {
-          board.sites = Array.isArray(found.data.sites) ? JSON.parse(JSON.stringify(found.data.sites)) : JSON.parse(JSON.stringify(DEFAULT_SITES));
-          board.workers = Array.isArray(found.data.workers) ? JSON.parse(JSON.stringify(found.data.workers)) : JSON.parse(JSON.stringify(DEFAULT_WORKERS));
+          // 없는 배열은 예시(DEFAULT)로 채우지 않고 빈 배열([])로 둔다 — 삭제한 직원·현장 부활 방지
+          board.sites = Array.isArray(found.data.sites) ? JSON.parse(JSON.stringify(found.data.sites)) : [];
+          board.workers = Array.isArray(found.data.workers) ? JSON.parse(JSON.stringify(found.data.workers)) : [];
           board.acks = savedAcks;
           board.reports = savedReports;
           boardLoaded = true;
@@ -1027,6 +1044,14 @@
     }
     grid.innerHTML = '';
     const acks = board.acks || {};
+    if (!board.sites.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-hint';
+      empty.style.cssText = 'padding:14px 4px;text-align:center;font-size:13px;grid-column:1/-1;';
+      empty.textContent = '배정된 장소가 없습니다. [+ 장소 추가]로 만들어 주세요.';
+      grid.appendChild(empty);
+      return;
+    }
     board.sites.forEach((s, idx) => {
       const assigned = board.workers.filter(w => w.siteId === s.id);
       const card = document.createElement('div');
@@ -1036,7 +1061,7 @@
           <span class="site-badge" style="background:${COLORS[idx % COLORS.length]}">장소 ${idx + 1}</span>
           <input class="site-title-in" data-field="name" value="${escapeHtml(s.name)}" placeholder="현장/지점 이름">
           <button type="button" class="btn sm primary" data-site-copy="${s.id}">카톡공지</button>
-          ${board.sites.length > 1 ? `<button type="button" class="btn sm ghost" data-del-site="${s.id}">삭제</button>` : ''}
+          <button type="button" class="btn sm ghost" data-del-site="${s.id}">삭제</button>
         </div>
         <div class="field-row"><label>출근/집합</label><input type="text" data-field="time" value="${escapeHtml(s.time)}" placeholder="예: 08:30"></div>
         <div class="field-row"><label>위치/주소</label><input type="text" data-field="addr" value="${escapeHtml(s.addr)}" placeholder="예: 수원시 영통구"></div>
@@ -1229,7 +1254,7 @@
         empty.innerHTML = `조건에 맞는 직원이 없어요. <button type="button" class="btn sm" data-reset-admin-filter="1" style="margin-left:6px;">필터 초기화</button>`;
         empty.querySelector('[data-reset-admin-filter]').addEventListener('click', resetAdminFilters);
       } else {
-        empty.textContent = '등록된 직원이 없어요. 아래에서 추가해 주세요.';
+        empty.textContent = '등록된 직원이 없습니다. 아래에서 추가해 주세요.';
       }
       list.appendChild(empty);
     }
@@ -1275,6 +1300,10 @@
     };
     let html = '';
     let count = 0;
+
+    if (!board.sites.length) {
+      html += `<div class="view-card"><div class="empty-hint">배정된 장소가 없습니다. [+ 장소 추가]로 만들어 주세요.</div></div>`;
+    }
 
     board.sites.forEach((s, idx) => {
       if (workerSiteFilter !== 'all' && workerSiteFilter !== s.id) return;
@@ -1582,7 +1611,7 @@
     const pinBtn = document.getElementById('btnChangePin');
     if (badge) {
       if (adminRole === 'owner') {
-        badge.style.display = ''; badge.textContent = '👑 사장 모드'; badge.className = 'role-badge owner';
+        badge.style.display = ''; badge.textContent = '👑 관리자 모드'; badge.className = 'role-badge owner';
       } else if (adminRole === 'sub') {
         badge.style.display = ''; badge.textContent = '🧰 부관리자 모드'; badge.className = 'role-badge sub';
       } else {
@@ -1592,7 +1621,7 @@
     if (lockBtn) lockBtn.style.display = adminRole ? '' : 'none';
     // 전체 카톡공지는 관리자 탭(권한 있을 때)에서만 노출
     if (copyBtn) copyBtn.style.display = (currentTab === 'admin' && adminRole) ? '' : 'none';
-    // 비밀번호 관리는 사장 모드 전용
+    // 비밀번호 관리는 관리자 모드 전용
     if (pinBtn) pinBtn.style.display = adminRole === 'owner' ? '' : 'none';
   }
 
@@ -1797,8 +1826,8 @@
     const submitBtn = document.getElementById('btnSubmitPin');
     document.getElementById('pinTitle').textContent = '관리자 비밀번호 입력';
     document.getElementById('pinHint').innerHTML = board.hasCustomPin
-      ? '사장 비밀번호 또는 부관리자 비밀번호를 입력해 주세요.'
-      : '처음 기본 사장 비밀번호는 <strong>1234</strong>예요.';
+      ? '관리자 비밀번호 또는 부관리자 비밀번호를 입력해 주세요.'
+      : '처음 기본 관리자 비밀번호는 <strong>1234</strong>예요.';
     pinInputEl.value = '';
     pinInputEl.type = 'password';
     if (pinShowToggle) pinShowToggle.checked = false;
@@ -1846,7 +1875,7 @@
       document.getElementById('pinInput').value = '';
       setPinError('');
       switchTab('admin');
-      showToast(role === 'owner' ? '👑 사장 모드로 전환됐어요!' : '🧰 부관리자 모드로 전환됐어요!');
+      showToast(role === 'owner' ? '👑 관리자 모드로 전환됐어요!' : '🧰 부관리자 모드로 전환됐어요!');
     } finally {
       submitBtn.textContent = '확인';
       submitBtn.disabled = false;
@@ -1859,7 +1888,7 @@
     showToast('관리자 잠금이 완료됐어요.');
   });
 
-  // ---- 사장 전용 비밀번호 관리 ----
+  // ---- 관리자 전용 비밀번호 관리 ----
   const pinManageModal = document.getElementById('pinManageModal');
   function renderPinManageStatus() {
     const os = document.getElementById('ownerPinStatus');
@@ -1870,7 +1899,7 @@
     if (clr) clr.disabled = !board.subPin;
   }
   function openPinManage() {
-    if (adminRole !== 'owner') { showToast('사장 모드에서만 비밀번호를 관리할 수 있어요.'); return; }
+    if (adminRole !== 'owner') { showToast('관리자 모드에서만 비밀번호를 관리할 수 있어요.'); return; }
     ['ownerNewPin', 'ownerNewPin2', 'subNewPin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     renderPinManageStatus();
     pinManageModal.classList.add('open');
@@ -1884,8 +1913,8 @@
     if (adminRole !== 'owner') return;
     const a = document.getElementById('ownerNewPin').value.trim();
     const b = document.getElementById('ownerNewPin2').value.trim();
-    if (a.length < 4) { showToast('사장 비밀번호는 4자리 이상으로 정해 주세요.'); return; }
-    if (a !== b) { showToast('새 사장 비밀번호가 서로 달라요. 다시 확인해 주세요.'); return; }
+    if (a.length < 4) { showToast('관리자 비밀번호는 4자리 이상으로 정해 주세요.'); return; }
+    if (a !== b) { showToast('새 관리자 비밀번호가 서로 달라요. 다시 확인해 주세요.'); return; }
     if (board.subPin && a === board.subPin) { showToast('부관리자 비밀번호와 같게 정할 수 없어요.'); return; }
     try {
       await putMetaValue('pin', a);
@@ -1893,14 +1922,14 @@
       document.getElementById('ownerNewPin').value = '';
       document.getElementById('ownerNewPin2').value = '';
       renderPinManageStatus();
-      showToast('사장 비밀번호가 변경됐어요!');
-    } catch (e) { showToast('사장 비밀번호 저장에 실패했어요.'); }
+      showToast('관리자 비밀번호가 변경됐어요!');
+    } catch (e) { showToast('관리자 비밀번호 저장에 실패했어요.'); }
   });
   document.getElementById('btnSaveSubPin').addEventListener('click', async () => {
     if (adminRole !== 'owner') return;
     const v = document.getElementById('subNewPin').value.trim();
     if (v.length < 4) { showToast('부관리자 비밀번호는 4자리 이상으로 정해 주세요.'); return; }
-    if (v === (board.pin || '1234')) { showToast('사장 비밀번호와 같게 정할 수 없어요.'); return; }
+    if (v === (board.pin || '1234')) { showToast('관리자 비밀번호와 같게 정할 수 없어요.'); return; }
     try {
       await putMetaValue('subPin', v);
       board.subPin = v;
@@ -1969,11 +1998,20 @@
     pushBoard(); e.target.reset(); renderAll();
     showToast(`${name}님이 추가됐어요!`);
   });
+  // ---- 예시 초기화: 실수 방지용 인라인 확인 모달 (브라우저 기본 팝업 대화상자 사용 안 함 — 모바일/웹뷰 호환) ----
+  const resetDemoModal = document.getElementById('resetDemoModal');
+  function closeResetDemoModal() { resetDemoModal.classList.remove('open'); }
   document.getElementById('btnResetDemo').addEventListener('click', () => {
+    resetDemoModal.classList.add('open');
+  });
+  document.getElementById('btnResetDemoCancel').addEventListener('click', closeResetDemoModal);
+  resetDemoModal.addEventListener('click', (e) => { if (e.target === resetDemoModal) closeResetDemoModal(); });
+  document.getElementById('btnResetDemoConfirm').addEventListener('click', () => {
     board.sites = JSON.parse(JSON.stringify(DEFAULT_SITES));
     board.workers = JSON.parse(JSON.stringify(DEFAULT_WORKERS));
     board.acks = {};
     pushBoard(); renderAll();
+    closeResetDemoModal();
     showToast('예시 데이터로 초기화됐어요!');
   });
   document.getElementById('btnCopyAll').addEventListener('click', () => {
